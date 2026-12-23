@@ -1,51 +1,19 @@
-# Air-Gapped Forensic Analyst — Public Demo
+# Air-Gapped Forensic Analyst: live demo
 
-A **static, public demo** of the analyst GUI running against a bundled
-**synthetic** incident (host `WEB-03`, case `IR-2026-031`). Click through the
-product without installing anything.
+**[Open the demo](https://air-gapped-forensic-analyst-demo.vercel.app/)**. The tool itself is [here](https://github.com/StackedTEN/Air-Gapped-Forensic-Analyst).
 
-This is **not** the real tool:
+This is the tool's own console over the tool's own output, for a made-up three-host intrusion (WEB-01, DB-02, DC-01) with an ESXi host and a Velociraptor collection beside it. No real company, person or evidence is in it.
 
-- **No model, no Ollama.** The Ask tab routes questions with the offline
-  planner's own keyword map to answers precomputed from the real deterministic
-  tools — every answer still traces to a forensic tool.
-- **No real evidence, no backend.** Only the synthetic sample is bundled.
-- The real, air-gapped tool runs locally with your own Ollama — the
-  **"Run it on your own host"** button links to the main repo:
-  https://github.com/StackedTEN/Air-Gapped-Forensic-Analyst
+## What is real and what is not
 
-## Files (served as-is)
+- **Real:** the console, and every finding, path, timeline and answer. The engine wrote them from the sample case.
+- **Not here:** the engine and the model. This is a static site, so requests are answered from files saved at build time. *Ask* answers prepared questions with the offline planner's real answers, says when it used the closest one, and says so when none fits. The tool on your own machine takes any question.
 
-- `index.html` — the single-page console (fetches `./case.json`).
-- `case.json` — precomputed case payload + per-intent planner answers.
-- `generate_case.py` — regenerates `case.json` from the main repo's code.
+## Rebuild after a change to the tool
 
-## Deploy to Vercel
+    pip install -r ../Air-Gapped-Forensic-Analyst/requirements.txt httpx
+    python build_demo.py ../Air-Gapped-Forensic-Analyst
 
-Import this repo in Vercel — **Framework Preset = Other**, no build command,
-output is the repo root. It's pure static; nothing to build. Or use the CLI:
+That rewrites `index.html` and `data/`. The demo's own additions (label, banner, saved-answer layer) are in `demo_layer.html`. The build stops if the console changed in a way the layer does not expect.
 
-```bash
-vercel
-vercel --prod
-```
-
-## Local preview
-
-```bash
-python -m http.server 8099   # then open http://127.0.0.1:8099
-```
-
-## Regenerate the case (after changing the sample or tools in the main repo)
-
-`generate_case.py` needs a checkout of the main tool repo (which has `afa/` and
-`examples/`). Point it there, then commit the refreshed `case.json`:
-
-```bash
-python generate_case.py /path/to/Air-Gapped-Forensic-Analyst
-# or set AFA_REPO=/path/to/Air-Gapped-Forensic-Analyst and run with no args
-git add case.json && git commit -m "Refresh demo case" && git push
-```
-
-This re-derives root cause, the ATT&CK matrix, all artifact tables, and the Ask
-answers from the current code, so the demo never drifts from the product.
+Vercel publishes `main` as it is, with no build step.
