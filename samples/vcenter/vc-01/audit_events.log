@@ -1,0 +1,3 @@
+2026-05-02T07:20:11.204Z {"user": "administrator@vsphere.local", "client": "192.0.2.50", "timestamp": "", "description": "User administrator@vsphere.local logged in with response code 200", "eventSeverity": "INFO", "type": "com.vmware.sso.LoginSuccess"}
+2026-05-02T10:08:02.310Z {"user": "administrator@vsphere.local", "client": "192.0.2.12", "timestamp": "", "description": "User administrator@vsphere.local failed to log in with response code 401", "eventSeverity": "INFO", "type": "com.vmware.sso.LoginFailure"}
+2026-05-02T10:08:40.123Z {"user": "administrator@vsphere.local", "client": "192.0.2.12", "timestamp": "", "description": "User administrator@vsphere.local logged in with response code 200", "eventSeverity": "INFO", "type": "com.vmware.sso.LoginSuccess"}

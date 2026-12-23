@@ -9,9 +9,9 @@ answers those requests from the saved files, because a static site has no engine
     pip install -r <tool>/requirements.txt httpx
     python build_demo.py /path/to/Air-Gapped-Forensic-Analyst
 
-Writes index.html and data/*.json. No real evidence, no model, no network.
+Writes index.html and data/*.json and ask.js. No real evidence, no model, no network.
 """
-import json, os, re, subprocess, sys
+import json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -19,10 +19,11 @@ ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("AFA_REPO", HER
 if not (ROOT / "afa").is_dir():
     sys.exit(f"Tool repo not found at {ROOT}. Usage: python build_demo.py <path-to-Air-Gapped-Forensic-Analyst>")
 os.chdir(ROOT)
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(HERE)]
+import make_samples
 
 from fastapi.testclient import TestClient
-from afa.esxi import load as load_esxi
+from afa import esxi, linux, vcenter, vpn
 from afa.gui import create_app
 
 VERSION = re.search(r'__version__\s*=\s*"([^"]+)"|^version\s*=\s*"([^"]+)"',
@@ -30,8 +31,31 @@ VERSION = re.search(r'__version__\s*=\s*"([^"]+)"|^version\s*=\s*"([^"]+)"',
 VERSION = next(g for g in VERSION.groups() if g)
 COMMIT = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
 
-api = TestClient(create_app({"packages": "examples/sample-case", "velociraptor": Path("examples/sample-velociraptor"),
-                             "esxi": load_esxi([Path("examples/sample-esxi")])}))
+SAMPLES = HERE / "samples"
+make_samples.main()
+SOURCE = {"packages": "examples/sample-case", "velociraptor": Path("examples/sample-velociraptor"), "esxi": esxi.load([Path("examples/sample-esxi")]),
+          "vpn": vpn.load([SAMPLES / "vpn"]), "linux": linux.load([SAMPLES / "linux"]), "vcenter": vcenter.load([SAMPLES / "vcenter/vc-01"])}
+
+# An engagement folder beside the case, made with the tool's own commands, so the Findings page shows reviews.
+def afa(*args):
+    done = subprocess.run([sys.executable, "-m", "afa.cli", *map(str, args)], capture_output=True, text=True)
+    if done.returncode: sys.exit(f"afa {' '.join(map(str, args[:3]))}: {done.stdout[-600:]}{done.stderr[-600:]}")
+ENGAGE = Path(tempfile.mkdtemp()) / "engagement"
+afa("engage", "start", ENGAGE, "--case", "IR-2026-045", "--customer", "Example Corp (synthetic)")
+afa("engage", "use", ENGAGE, "--packages", "examples/sample-case", "--velociraptor", "examples/sample-velociraptor", "--esxi", "examples/sample-esxi",
+    "--vpn", SAMPLES / "vpn", "--linux", SAMPLES / "linux", "--vcenter", SAMPLES / "vcenter/vc-01")
+from afa.casebook import register_of
+from afa.correlate import open_case
+case = open_case("examples/sample-case", velociraptor=SOURCE["velociraptor"], vpn=SOURCE["vpn"], esxi=SOURCE["esxi"], linux=SOURCE["linux"], vcenter=SOURCE["vcenter"])
+REVIEWS = [("WEB-01 -> DB-02 as svc_backup", "confirmed", ""), ("DB-02 -> DC-01 as svc_backup", "confirmed", ""),
+           ("svc_backup asked for a ticket to fs-03", "open", "FS-03 has no package yet. Collect it before this is settled.")]
+items = register_of(case, None)["items"]
+for start, decision, reason in REVIEWS:
+    hit = [i["id"] for i in items if i["statement"].startswith(start)]
+    if len(hit) != 1: sys.exit(f"Expected one finding that starts {start!r}, found {len(hit)}.")
+    afa("engage", "review", ENGAGE, hit[0], decision, "--by", "Demo reviewer", *(["--reason", reason] if reason else []))
+SOURCE["engagement"] = ENGAGE
+api = TestClient(create_app(SOURCE))
 
 def get(path):
     r = api.get("/api/" + path)
@@ -55,73 +79,28 @@ for h in hosts:
     views[h] = get("host/" + h)
     save("host-" + h, views[h])
 
-# ---- Ask: the real offline planner's answer to each prepared question -------------------
-C2 = [x["value"] for x in campaign["shared_indicators"].get("c2", [])]
-CASE_Q = """How did the attacker move between hosts?|Which host was patient zero?|Were the host clocks in sync?
-What happened in this case? Give me a summary.|Give me an overview of the campaign.|What was the root cause?|How did the attacker get in?
-Which host should we work on first?|What should we do now?|How do we contain this?|What should we block?|Which IPs should be blocked?
-What was the collection coverage?|Did we collect far enough back on every host?|Which hosts should we collect next?|Which machines have not been collected?
-Map this incident to MITRE ATT&CK.|Which ATT&CK techniques were used?|Build a timeline of the compromise.|What happened, in order?
-What do the hosts have in common?|Which indicators are shared between hosts?|Which accounts were reused?
-What is rare on these hosts?|Which services are rare across the hosts?|What stands out without any threat intel?
-Was LSASS dumped anywhere?|Were credentials dumped on any host?|What does the live memory show?|Which hosts have code that was changed in memory?
-What would be lost in a reboot?|What does Sysmon show?|What happened on the ESXi hosts?|Were snapshots removed?|Which virtual machines were powered off?
-Did they come in through the VPN?|Any unusual logons between hosts?|Was RDP remote access used between hosts?|Were explicit credentials used to reach another host?
-Sweep the hosts for the indicators in this case.|Were any passwords stolen?|Was ransomware used?|How do we evict the attacker?|Did the attacker use malware?|Was data exfiltrated?|How did the attacker establish persistence?|Is there command-and-control activity?|Did they try to cover their tracks?|Were shadow copies deleted?|Which domain controller was compromised?""".replace("\n", "|").split("|")
-HOST_Q = """How did the attacker establish persistence?|Is there command-and-control activity?|Map this incident to MITRE ATT&CK.|What programs ran?|Build a timeline of the compromise.
-Give me a triage summary of this host.|What was the root cause?|What suspicious processes executed?|What spawned the malicious process?|Any anomalous process lineage?
-Were any new user accounts created?|Are there malicious scheduled tasks?|What services were installed?|Is there WMI subscription persistence?
-Did they try to cover their tracks?|Was the event log cleared?|Were shadow copies deleted?|Was any file timestomped?|Was there any LOLBin abuse?
-Show decoded PowerShell script blocks.|What does the PowerShell engine log show?|Was data exfiltrated?|How much data did each program send?|Were files encrypted by ransomware?
-Which attacker tools were used?|Any privilege escalation?|Was there Kerberoasting?|Any sign of DCSync?|Who was added to Domain Admins?|Was LSASS dumped on this host?
-What does the live memory show?|Was code changed in memory?|What would be lost in a reboot?|Was there any process injection on this host?|Any sign of DLL sideloading or unsigned module loads?
-Which security packages are loaded into LSASS?|What does Amcache show?|What does prefetch show about execution?|What is in the shimcache?|When were malicious files first written to disk?
-Was anything downloaded through the browser?|Any USB or removable device activity?|What did Microsoft Defender detect?|Any inbound RDP sessions?|Which file shares were accessed?
-Were explicit credentials used to reach another host?|What failed logons were there?|Show the DNS queries per process.|Is anything beaconing on this host?|Which files were deleted?
-Which sources were denied or locked?|What stands out without any threat intel?|Were any passwords stolen?|Was ransomware used?|Did the attacker use malware?""".replace("\n", "|").split("|")
+# ---- Ask: the tool's own rules and its own sentences (see ask_port.py) --------------------
+import ask_port
+from afa import providers as P, sysmon
 
-answers, index = [], {}
-def answer(question, host=""):
-    r = api.post("/api/ask", json={"question": question, **({"host": host} if host else {})}).json()
-    a = {"text": r["text"], "grounded": r["grounded"], "tool_calls": r["tool_calls"]}
-    key = json.dumps(a, sort_keys=True)
-    if key not in index:
-        index[key] = len(answers)
-        answers.append(a)
-    return index[key]
-
-names, accounts = {}, set()
-def walk(o):
-    if isinstance(o, dict):
-        for v in o.values(): walk(v)
-    elif isinstance(o, list):
-        for v in o: walk(v)
-    elif isinstance(o, str):
-        for rx in (r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])", r"\b[A-Fa-f0-9]{40}\b|\b[A-Fa-f0-9]{64}\b", r"\b[\w-]+\.(?:exe|dll|ps1|bat|vbs|sys)\b"):
-            for m in re.findall(rx, o): names[m.lower()] = m
-for h in hosts:
-    walk(views[h]["rootcause"]); walk(views[h]["attack"])
-walk(campaign["shared_indicators"])
-for h in campaign["hosts"]:
-    accounts |= {a.lower() for a in h.get("accounts", [])}
-for a in accounts: names[a] = a
-
-# A question the offline planner has no specific tool for gets its general summary. That is right for
-# "give me a summary" and wrong for "was data exfiltrated?", so those are left out of the prepared list.
-def prepared(questions, host=""):
-    general = {t["name"] for t in answers[answer("zzz", host)]["tool_calls"]}
-    keep = []
-    for q in filter(None, questions):
-        i = answer(q, host)
-        if {t["name"] for t in answers[i]["tool_calls"]} != general or re.search("summary|overview|patient zero|root cause|get in", q):
-            keep.append([q, i])
-    return keep
-
-ask = {"case": {"q": prepared(CASE_Q), "names": {k: answer(f"Where else does {v} appear?") for k, v in sorted(names.items())}},
-       "hosts": {h: {"q": prepared(HOST_Q, h), "names": {k: answer(f"What evidence connects to the indicator {v}?", h) for k, v in sorted(names.items()) if k not in accounts}} for h in hosts}}
-ask["case"]["host"] = {h.lower(): answer(f"What happened on {h}?") for h in hosts}
-ask["answers"] = answers
-save("ask", ask)
+facts = {h: {**{k: bool(getattr(e, k)) for k in ("journal", "sysmon", "process_memory", "live_memory", "shimcache", "amcache", "filesystem", "prefetch", "browser", "programs", "network", "processes")},
+             "sysmon": sysmon.present(e), "memory": {"files": bool(e.memory.get("files"))}, "events": [{"event_id": i} for i in sorted({x.get("event_id") for x in e.events} - {None})]} for h, e in case.evidence.items()}
+for h, e in case.evidence.items():
+    if bool(e.sysmon) != sysmon.present(e): sys.exit("The page keeps one fact for Sysmon, and here it would need two.")
+    if e.dhcp and e.dhcp.get("rows"): sys.exit("DHCP rows are in the case: ask_port.py does not carry them yet.")
+about = {"evidence": {h: {"dhcp": {}, "process_memory": bool(e.process_memory)} for h, e in case.evidence.items()},
+         "campaign": {"hosts": [{"accounts": sorted(x.get("accounts", []))} for x in campaign["hosts"]], **{k: bool(campaign.get(k)) for k in ("esxi", "vcenter", "linux")}}}
+ask_js = ask_port.rules_js(P, facts, about, None) + ask_port.LOOKUP
+answers, known = ask_port.bank(P, case)
+def real(q, h):
+    r = api.post("/api/ask", json={"question": q, **({"host": h} if h else {})}).json()
+    return {"text": r["text"], "grounded": r["grounded"], "tool_calls": r["tool_calls"]}
+asked, wrong = ask_port.check(ask_js, answers, real, ask_port.questions(P, known, hosts, sorted((ROOT / "tests").glob("test_*.py"))), hosts)
+if wrong:
+    for q, h, got, want in wrong[:12]: print("DIFFERENT", repr(q), h, "\n   page:", str(got)[:260], "\n   tool:", str(want)[:260])
+    sys.exit(f"Ask: {len(wrong)} of {asked} answers differ from the tool. Nothing was written.")
+save("ask", answers)
+(HERE / "ask.js").write_text("/* Written by build_demo.py from the tool's afa/providers.py. Do not edit. */\nwindow.askEngine=(()=>{" + ask_js + "return askEngine;})();\n", encoding="utf-8")
 
 # ---- the console itself, with the demo layer added ----------------------------------------
 html = (ROOT / "afa/static/index.html").read_text(encoding="utf-8")
@@ -141,4 +120,4 @@ put('  <main id="main"></main>', '  <div class="demo-col">\n' + part("banner") +
 put("<script>\nconst $ =", part("script") + "\n<script>\nconst $ =")
 (HERE / "index.html").write_text(html, encoding="utf-8")
 total = sum(p.stat().st_size for p in DATA.glob("*.json"))
-print(f"AFA {VERSION} ({COMMIT}): {len(hosts)} hosts, {len(answers)} distinct answers, {len(names)} named indicators, data {total // 1024} KB, page {len(html) // 1024} KB")
+print(f"AFA {VERSION} ({COMMIT}): {len(hosts)} hosts, Ask identical to the tool on {asked:,} questions, data {total // 1024} KB, page {len(html) // 1024} KB")

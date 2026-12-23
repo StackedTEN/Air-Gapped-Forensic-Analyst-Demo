@@ -1,0 +1,6 @@
+<166>2026-05-02T07:42:00Z fw-01 : %ASA-6-113039: Group <GP_ALL> User <asmith> IP <198.51.100.23> AnyConnect parent session started.
+<166>2026-05-02T07:42:02Z fw-01 : %ASA-6-722051: Group <GP_ALL> User <asmith> IP <198.51.100.23> IPv4 Address <192.0.2.201> IPv6 address <::> assigned to session
+<166>2026-05-02T08:05:00Z fw-01 : %ASA-6-113039: Group <GP_ALL> User <bchen> IP <198.51.100.64> AnyConnect parent session started.
+<166>2026-05-02T08:05:02Z fw-01 : %ASA-6-722051: Group <GP_ALL> User <bchen> IP <198.51.100.64> IPv4 Address <192.0.2.202> IPv6 address <::> assigned to session
+<166>2026-05-02T09:20:00Z fw-01 : %ASA-4-113019: Group = GP_ALL, Username = bchen, IP = 198.51.100.64, Session disconnected. Session Type: SSL, Duration: 1h:15m:00s, Bytes xmt: 18874368, Bytes rcv: 4194304, Reason: User Requested
+<166>2026-05-02T11:58:00Z fw-01 : %ASA-4-113019: Group = GP_ALL, Username = asmith, IP = 198.51.100.23, Session disconnected. Session Type: SSL, Duration: 4h:16m:00s, Bytes xmt: 18874368, Bytes rcv: 4194304, Reason: User Requested

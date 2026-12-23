@@ -333,7 +333,7 @@
     <div class="egress"><span class="led"></span> the real tool runs locally · no egress</div>
   </aside>
   <div class="demo-col">
-    <div class="demo-bar"><span class="say"><b>Demo on made-up data.</b> A three-host intrusion, analyzed by the real tool. No real company, person or evidence.</span>
+    <div class="demo-bar"><span class="say"><b>Demo on made-up data.</b> One intrusion, analyzed by the real tool in its offline mode. No real company, person or evidence.</span>
       <a href="#c_path" onclick="demoGo(event,'c_path')">Attack path</a>
       <a href="#c_findings" onclick="demoGo(event,'c_findings')">Findings</a>
       <a href="#c_ask" onclick="demoGo(event,'c_ask')">Ask the case</a>
@@ -342,47 +342,18 @@
   </div>
 </div>
 
+<script src="ask.js"></script>
 <script>
 /* Demo only. The console asks a local engine for its data; here the same requests are answered
-   from files the real engine wrote (AFA 3.1.0, commit 2e32c33). See build_demo.py. */
+   from what the real engine wrote (AFA 3.1.0, commit 2e32c33). See build_demo.py. */
 (()=>{
-  const real=window.fetch.bind(window), reply=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{"Content-Type":"application/json"}});
-  let bank; const load=()=>bank||(bank=real("data/ask.json").then(r=>r.json()));
-  const STOP=new Set("a an the is are was were be been did do does of on in to for from by with and or any this that there these those it its what which who how when where me my our we us i you they them their show give tell please can could would should host hosts case across".split(" "));
-  const stem=w=>w.replace(/(?:ing|ed|es|s)$/,"");
-  const SAME={password:"credential",passwords:"credential",creds:"credential",stolen:"dump",steal:"dump",stole:"dump",persist:"persistence",persisted:"persistence",exfil:"exfiltrat",c2:"command",evicted:"evict",remove:"evict"};
-  const words=t=>[...new Set((t.toLowerCase().match(/[a-z0-9&]+/g)||[]).filter(w=>!STOP.has(w)).map(w=>SAME[w]||w).map(w=>w.length>4?stem(w):w))];
-  const flat=t=>t.toLowerCase().replace(/[^a-z0-9.]+/g," ").trim();
-  function closest(set,q){
-    const f=flat(q), same=set.q.find(x=>flat(x[0])===f); if(same) return {q:same[0],i:same[1],exact:true};
-    const n={}; set.q.forEach(x=>words(x[0]).forEach(w=>n[w]=(n[w]||0)+1));
-    const w=words(q); let best=null,top=0;
-    set.q.forEach(x=>{ const y=words(x[0]); let hit=0,all=0; y.forEach(t=>{const v=1/Math.sqrt(n[t]); all+=v; if(w.includes(t)) hit+=v;});
-      const mine=w.reduce((s,t)=>s+(n[t]?1/Math.sqrt(n[t]):.6),0), s=all&&mine?2*hit/(all+mine):0; if(s>top){top=s;best=x;} });
-    return best&&top>=.42?{q:best[0],i:best[1]}:null;
-  }
-  async function answer(body){
-    const b=await load(), q=body.question||"", set=body.host&&b.hosts[body.host]||b.case, l=q.toLowerCase();
-    const has=k=>new RegExp("(?<![\\w.$-])"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![\\w$-])").test(l);
-    let m=closest(set,q);
-    if(!(m&&m.exact)){
-      const name=Object.keys(set.names).sort((x,y)=>y.length-x.length).find(has);
-      const host=!name&&set.host&&Object.keys(set.host).find(has);
-      if(name) return b.answers[set.names[name]];
-      if(host) return b.answers[set.host[host]];
-    }
-    if(!m&&!body.host){ // answered per host by the tool: say which hosts can answer it
-      const on=Object.keys(b.hosts).map(h=>[h,closest(b.hosts[h],q)]).filter(x=>x[1]);
-      if(on.length) return {text:"The tool answers that one host at a time. From each host's own records (closest prepared question: \u201c"+on[0][1].q+"\u201d):\n\n"+on.map(([h,x])=>h+": "+b.answers[x.i].text).join("\n\n"),
-        grounded:on.every(x=>b.answers[x[1].i].grounded),tool_calls:on.flatMap(([h,x])=>b.answers[x.i].tool_calls)};
-    }
-    if(!m) return {text:"This public demo has no engine behind it, so it can only answer questions prepared in advance, and none is close to that one. The real tool, on your own machine, takes any question.\n\nTry: "+set.q.slice(0,6).map(x=>x[0]).join("  ·  "),grounded:false,tool_calls:[]};
-    const a=b.answers[m.i]; return m.exact?a:{...a,text:"Closest prepared question in this demo: \u201c"+m.q+"\u201d\n\n"+a.text};
-  }
+  const real=window.fetch.bind(window); let bank;
   window.fetch=async(u,o)=>{
     const p=typeof u==="string"?u:u.url; if(!p.startsWith("/api/")) return real(u,o);
-    const name=p.slice(5); if(name==="ask") return reply(await answer(JSON.parse(o.body)));
-    return real("data/"+(name.startsWith("host/")?"host-"+decodeURIComponent(name.slice(5)):name)+".json",o);
+    const name=p.slice(5);
+    if(name!=="ask") return real("data/"+(name.startsWith("host/")?"host-"+decodeURIComponent(name.slice(5)):name)+".json",o);
+    const b=JSON.parse(o.body), saved=await (bank||(bank=real("data/ask.json").then(r=>r.json())));
+    return new Response(JSON.stringify(askEngine(b.question||"",b.host||"",saved)),{headers:{"Content-Type":"application/json"}});
   };
   window.demoGo=(e,v)=>{ e.preventDefault(); if(typeof campaignHome==="function") campaignHome(v); };
 })();
