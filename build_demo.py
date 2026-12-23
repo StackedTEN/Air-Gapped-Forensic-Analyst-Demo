@@ -116,7 +116,7 @@ put("<title>Air-Gapped Forensic Analyst</title>", "<title>Air-Gapped Forensic An
 put("</style>\n</head>", part("style") + "\n</style>\n</head>")
 put("      <h1>Forensic Analyst</h1>\n    </div>", "      <h1>Forensic Analyst</h1>\n    </div>\n" + part("badge"))
 put("</span> runs locally · no egress</div>", "</span> the real tool runs locally · no egress</div>")
-put('  <main id="main"></main>', '  <div class="demo-col">\n' + part("banner") + '\n  <main id="main"></main>\n  </div>')
+put('  <div class="col">\n', '  <div class="col">\n' + part("banner") + "\n")
 put("<script>\nconst $ =", part("script") + "\n<script>\nconst $ =")
 (HERE / "index.html").write_text(html, encoding="utf-8")
 total = sum(p.stat().st_size for p in DATA.glob("*.json"))
