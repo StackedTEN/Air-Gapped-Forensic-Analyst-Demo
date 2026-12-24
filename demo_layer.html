@@ -28,7 +28,9 @@
 <!--/style-->
 <!--banner-->
     <div class="demo-bar"><div class="what"><b>Public demo</b>A made-up intrusion, analyzed by the real tool (v{{VERSION}}).</div>
-      <div class="links"><a href="#host/DC-01/memory" onclick="demoHost(event,'DC-01','memory')">Collect memory</a>
+      <div class="links"><a href="#s_inv" onclick="demoGo(event,'s_inv')">Investigate</a>
+      <a href="#s_wide" onclick="demoGo(event,'s_wide')">Hunt</a>
+      <a href="#host/DC-01/memory" onclick="demoHost(event,'DC-01','memory')">Collect memory</a>
       <a href="#c_path" onclick="demoGo(event,'c_path')">Attack path</a>
       <a href="#c_findings" onclick="demoGo(event,'c_findings')">Findings</a>
       <a href="#s_results" onclick="demoGo(event,'s_results')">Reports</a>

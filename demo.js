@@ -102,9 +102,33 @@
   const link=a=>{ const n=new URLSearchParams(a.getAttribute("href").split("?")[1]).get("name"); a.setAttribute("href","files/"+n.split("/").map(encodeURIComponent).join("/")); if(/\.docx$/.test(n)) a.setAttribute("download",n.split("/").pop()); };
   new MutationObserver(()=>document.querySelectorAll('a[href^="/api/results/file"]').forEach(link)).observe(document.documentElement,{childList:true,subtree:true});
 
+  // ---- Investigate, and Hunt the enterprise: the steps that the tool's own loop went through over the made-up servers, played (make_investigation.py) ----
+  let autos=[]; try{ autos=JSON.parse(sessionStorage.getItem("afa-demo-autos")||"[]"); }catch(e){}
+  const keepAutos=()=>{ try{ sessionStorage.setItem("afa-demo-autos",JSON.stringify(autos)); }catch(e){} };
+  async function auto(r){
+    const all=(await data("investigate"))[r.kind].filter((s,i,l)=>!i||s.state!=="starting"), gone=(Date.now()-r.began)/1000, steps=[{...all[0],state:"starting",sec:1.5},...(r.ask?[{...all[0],state:"account",sec:3}]:[]),...all.slice(1,-1).filter(s=>s.now.step!=="scope"&&s.now.step!=="done").map(s=>({...s,sec:3})),{...all[all.length-1],sec:0}];
+    const at=t=>{ let x=0; for(const s of steps){ if(!s.sec||t<x+s.sec) return s; x+=s.sec; } return steps[steps.length-1]; };
+    const cut=r.stop?(r.stop-r.began)/1000:0, over=cut&&gone>cut+2, s={...at(cut||gone)}, end=steps.reduce((a,x)=>a+x.sec,0); delete s.sec;
+    if(over) Object.assign(s,{state:"done",stopped:"the operator stopped it",detail:"the operator stopped it",now:{...s.now,step:"done",hosts:[]}});
+    const done=s.state==="done";
+    return {...s,id:r.id,seconds:Math.floor(over?cut+2:Math.min(gone,end)),started_at:new Date(r.began).toISOString(),stopping:!!r.stop&&!done,can_open:done&&!over&&r.kind==="investigate",can_open_hunt:done&&!over&&r.kind==="hunt"};
+  }
+  async function autoPress(at,b){
+    if(at.length===1){
+      if(!(b.domain||"").trim()&&!(b.scope||"").trim()) no("Say which machines are in scope: the domain, or names, addresses, networks or OUs. Nothing outside it is ever contacted.");
+      if(!(b.by||"").trim()) no("Say who you are: the name stands in the packages, in the evidence register and in the report.");
+      for(const r of autos) if((await auto(r)).state!=="done") no("One is still running. One at a time.");
+      const r={id:`${b.kind}-demo-${autos.length+1}`,kind:b.kind,ask:b.ask_account!==false,began:Date.now()}; autos.push(r); keepAutos(); return auto(r);
+    }
+    const r=autos.find(x=>x.id===at[1]); if(!r) no("That run is not in this tab any more.");
+    if(at[2]==="stop"){ if(!r.stop){ r.stop=Date.now(); keepAutos(); } return auto(r); }
+    if(!b.hunt) return work("Putting the case together",{kind:"engagement",case_id:C.case_id,added:0},2.5);
+    try{ sessionStorage.setItem("afa-demo-eight","1"); }catch(e){} return work("Opening the light packages",{kind:"case",case_id:"HUNT-2026-007",added:0},1.5);
+  }
+
   // ---- the Hunt page: three servers are too few to compare, so the tool's own sample of eight can be shown there ----
-  let eight=false, fromEight=false;
-  window.demoEight=on=>{ eight=on; show("c_hunt"); };
+  let eight=false, fromEight=false; try{ eight=sessionStorage.getItem("afa-demo-eight")==="1"; }catch(e){}
+  window.demoEight=on=>{ eight=on; try{ sessionStorage.setItem("afa-demo-eight",on?"1":""); }catch(e){} show("c_hunt"); };
   const hunting=()=>eight?`<b>Practice set.</b> Eight made-up servers, HUNT-2026-007, compared by the real tool. They are no part of the case in this demo. <a href="#c_hunt" onclick="event.preventDefault();demoEight(false)">Back to the case's three servers</a>`
     :`The three servers of this case are too few to compare. The tool also ships with eight made-up servers to practice on. <span class="acts"><button class="btn" onclick="demoEight(true)">Show a hunt with eight servers</button></span>`;
 
@@ -133,6 +157,8 @@
   async function look(name,q){
     const p=new URLSearchParams(q);
     if(name==="console") return {token:"demo",allowed:true,mode:"case",places:D.places,recent:[],sample:D.sample};
+    if(name==="investigate"){ const s=(await data("investigate")).page, live=[]; for(const r of [...autos].reverse()) live.push(await auto(r)); return {...s,token:"demo",runs:live,person:ME}; }
+    if(name.startsWith("investigate/")){ const r=autos.find(x=>x.id===decodeURIComponent(name.slice(12))); if(!r) throw new Error("unknown run"); return auto(r); }
     if(name==="hunt") return (eight?(await data("hunt8")).hunts:await data("hunt"))[p.get("host")||""];
     if(name==="stack") return (await data("stack"))[`${p.get("host")||""}|${p.get("kind")||""}`];
     if(name==="pages") return data("pages");
@@ -149,6 +175,7 @@
     const [name,q]=p.slice(5).split("?"), post=o&&o.method==="POST"?JSON.parse(o.body||"{}"):null, at=name.split("/").map(decodeURIComponent);
     try{
       if(name==="ask"){ const saved=await data("ask"); return answer({by:"the fixed rules",...askEngine(post.question||"",post.host||"",saved)}); }
+      if(at[0]==="investigate"&&post) return answer(await autoPress(at,post));
       if(at[0]==="collect") return answer(await collect(at,q,post));
       if(at[0]==="work"){ const j=jobs.find(x=>x.id===at[1]); if(!j) return answer({detail:"unknown work"},404); if(at[2]==="stop"&&job(j).state==="running") j.stopped=Date.now(); return answer(job(j)); }
       return answer(post?await press(name,post):await look(name,q));
@@ -163,7 +190,9 @@
     const says={starting:"<b>Simulated.</b> The real console now opens the collector in a window of its own.",
       account:"<b>Simulated.</b> Here Windows opens its own sign-in window and asks for an administrator of these hosts. The console never sees the password. This demo asks for nothing.",
       running:"<b>Simulated.</b> This is the real collector's output, played faster than it runs. A real run took about three minutes on our test machine. Nothing is contacted."};
-    const above={s_start:"This demo holds one made-up case. What you see here is how the tool opens a case on your own computer.",
+    const above={s_inv:"<b>Simulated.</b> A web page contacts no machine. Press <b>Start the investigation</b>, and the demo plays what the tool's own loop did with the three made-up servers, beginning with WEB-01. Its lists, reasons and numbers are the loop's own. What you type here changes nothing.",
+      s_wide:"<b>Simulated.</b> A web page contacts no machine. Press <b>Start the hunt</b>, and the demo plays what the tool's own loop did with eight made-up servers. They are no part of the case in this demo. What you type here changes nothing.",
+      s_start:"This demo holds one made-up case. What you see here is how the tool opens a case on your own computer.",
       e_home:"An engagement is the job you do for one customer, from the first call to the signed report. This section keeps the paperwork of that job. The Case section below it holds the technical findings.",
       s_add:"The register, its hashes and its check are real, for made-up files. Adding more needs the tool, because a web page has no folders.",
       e_usb:"How a host is collected that cannot be reached over the network. Writing a drive needs the tool, because a web page has no drives.",
@@ -172,6 +201,8 @@
       e_requests:"A made-up customer. You can change the requests: it stays in this browser tab.",
       c_findings:"You can review findings here: it stays in this browser tab. The advice and the block list keep to the reviews that the demo came with.",
       c_checks:"Twelve made-up machines, read by the real tool."};
+    const view=window.autoView;
+    window.autoView=r=>{ const h=view(r), t=r.state==="account"?says.account:r.state==="starting"?says.starting:""; return t?h.replace(/(<\/span><\/b>)<p>[^<]*<\/p>/,(m,a)=>a+note(t)):h; };
     const draw=window.drawRun, wire=window.wireCollect, page=window.show;
     window.drawRun=function(){ draw(); const p=document.querySelector("#cm-say .runbox:not(.bad)>p"); if(p&&RUN&&!RUN.over&&says[RUN.state]) p.outerHTML=note(says[RUN.state]); };
     window.wireCollect=async function(){

@@ -105,7 +105,7 @@ try:
         check("the tool has the same pages", names == pages(b.new_page(**sizes["laptop"]), TOOL)[0])
         ours, theirs = read_all(b.new_page(**sizes["laptop"]), DEMO, names), read_all(b.new_page(**sizes["laptop"]), TOOL, names, look=False)
         for n in names:
-            if n not in ("s_start", "s_runs"):       # what was opened and run on this computer
+            if n not in ("s_start", "s_runs", "s_inv", "s_wide"):       # what was opened and run on this computer, and what only a Windows workstation can start
                 check(f"{n}: the same as in the tool", plain(ours[n]) == plain(theirs[n]))
         read_all(b.new_context(**sizes["phone"]).new_page(), DEMO, names)
         for size, options in sizes.items():                  # the reports, as they open from the page
@@ -140,6 +140,30 @@ try:
             pg.click(button)
             pg.wait_for_function("w=>document.querySelector('#main').innerText.includes(w)", arg=words, timeout=15000)
             check(f"{name}: {words}", True)
+        at("s_inv")                                          # an investigation, from the press to the answers
+        pg.fill("#au-domain", "")
+        pg.click("#au-go")
+        pg.wait_for_selector("#au-say .runbox.bad")
+        check("s_inv: nothing starts without a scope", "in scope" in pg.inner_text("#au-say"))
+        pg.fill("#au-domain", "corp.example")
+        pg.click("#au-go")
+        pg.wait_for_function("document.querySelector('#au-run')&&document.querySelector('#au-run').innerText.includes('asks for nothing')", timeout=15000)
+        pg.wait_for_function("document.querySelector('#au-run').innerText.includes('named by WEB-01')", timeout=60000)
+        check("s_inv: the live page fits", not pg.evaluate(MEASURE, 1440))
+        pg.wait_for_selector("#complete .find", timeout=90000)
+        said = pg.inner_text("#main")
+        check("s_inv: it ends with the case and its answers", "It began on WEB-01" in said and "fs-03" in said and "are written" in said)
+        at("s_wide")
+        pg.click("#au-go")
+        pg.wait_for_function("document.querySelector('#au-run')&&document.querySelector('#au-run').innerText.includes('machines asked')", timeout=30000)
+        pg.click("[data-stopauto]")
+        pg.wait_for_function("document.querySelector('#au-run').innerText.includes('the operator stopped it')", timeout=15000)
+        check("s_wide: Stop ends it", True)
+        pg.click("#au-again>summary")
+        pg.click("#au-go")
+        pg.wait_for_selector("#hunt .find", timeout=120000)
+        check("s_wide: it ends with the leads of the eight servers", "Practice set." in pg.inner_text("#demo-above") and pg.locator("#hunt .find").count() == 19 and "14" in pg.inner_text("#hunt-tests summary"))
+        pg.evaluate("sessionStorage.clear()")
         at("c_hunt")                                         # three servers are too few, and the eight of the sample show a hunt
         check("c_hunt: says what to do next", "There is not enough here to compare" in pg.inner_text("#hunt"))
         pg.click("text=Show a hunt with eight servers")

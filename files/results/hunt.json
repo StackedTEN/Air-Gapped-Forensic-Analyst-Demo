@@ -79,5 +79,135 @@
    "too_small": true
   }
  ],
- "host_count": 3
+ "host_count": 3,
+ "tests": [
+  {
+   "family": "Frequency",
+   "name": "Rare commands",
+   "what": "counts on how many hosts of a role each command ran; one host alone is held against its own commands",
+   "on": "11 commands",
+   "leads": 0,
+   "state": "thin",
+   "needs": "5 hosts of one role with their commands kept in full, or 100 commands on one host"
+  },
+  {
+   "family": "Frequency",
+   "name": "Unusual parents",
+   "what": "counts which program starts which, and on how many hosts",
+   "on": "7 different pairs on 2 hosts",
+   "leads": 0,
+   "state": "thin",
+   "needs": "5 hosts of one role that record which program started which"
+  },
+  {
+   "family": "Time series",
+   "name": "Steady connections",
+   "what": "median gap between connections, and the median distance from it",
+   "on": "0 series of 12 or more",
+   "leads": 0,
+   "state": "thin",
+   "needs": "Sysmon with its network events, or a longer collection"
+  },
+  {
+   "family": "Time series",
+   "name": "Traffic in every hour",
+   "what": "part of the hours in which a program sent something",
+   "on": "0 host(s) with 24 hours or more",
+   "leads": 0,
+   "state": "thin",
+   "needs": "SRUM for 24 hours"
+  },
+  {
+   "family": "Time series",
+   "name": "Sudden bursts",
+   "what": "records per hour against the host's own other hours",
+   "on": "0 records",
+   "leads": 0,
+   "state": "thin",
+   "needs": "started programs or logons over 24 hours"
+  },
+  {
+   "family": "Time series",
+   "name": "Logons at a new hour",
+   "what": "distance on the clock from any time of day the account used on another day",
+   "on": "0 account(s) with 20 logons on 5 days",
+   "leads": 0,
+   "state": "thin",
+   "needs": "an account with 20 logons on 5 days"
+  },
+  {
+   "family": "Anomaly detection",
+   "name": "Large transfers",
+   "what": "bytes per hour above the median by ten times the median deviation, against the host's own hours and its peers",
+   "on": "0 host(s) with 24 hours or more",
+   "leads": 0,
+   "state": "thin",
+   "needs": "SRUM for 24 hours"
+  },
+  {
+   "family": "Anomaly detection",
+   "name": "Direction of traffic",
+   "what": "share sent minus share received, against the same program on the peers",
+   "on": "0 program(s) on 5 or more hosts",
+   "leads": 0,
+   "state": "thin",
+   "needs": "5 hosts of one role with SRUM"
+  },
+  {
+   "family": "Anomaly detection",
+   "name": "One account on many hosts",
+   "what": "different hosts within one hour, by account and address",
+   "on": "3 logons on 3 host(s)",
+   "leads": 0,
+   "state": "thin",
+   "needs": "4 hosts with their logons"
+  },
+  {
+   "family": "Anomaly detection",
+   "name": "Failed logons",
+   "what": "failures within one hour and different accounts, by address",
+   "on": "0 failed logons",
+   "leads": 0,
+   "state": "thin",
+   "needs": "the Security log's failed logons"
+  },
+  {
+   "family": "Anomaly detection",
+   "name": "Random names",
+   "what": "Shannon entropy and length of the names that programs look up",
+   "on": "1 different names",
+   "leads": 0,
+   "state": "quiet",
+   "needs": ""
+  },
+  {
+   "family": "Anomaly detection",
+   "name": "Several numbers at once",
+   "what": "eight numbers of each host, each against the median of its peers",
+   "on": "0 host(s) in 0 role(s)",
+   "leads": 0,
+   "state": "thin",
+   "needs": "5 hosts of one role"
+  },
+  {
+   "family": "Clustering",
+   "name": "Groups of commands",
+   "what": "commands that share half of their words are one group (Jaccard, single link)",
+   "on": "2 different commands of 1 domain controller form 2 groups, 2 command(s) stand alone; 5 different commands of 2 servers form 5 groups, 5 command(s) stand alone",
+   "leads": 0,
+   "state": "quiet",
+   "needs": "",
+   "came": "Stands beside each rare command: how close its nearest neighbor is"
+  },
+  {
+   "family": "Clustering",
+   "name": "Hosts that are alike",
+   "what": "what two hosts share of services, drivers, tasks, autoruns and programs (Jaccard)",
+   "on": "3 host(s)",
+   "leads": 0,
+   "state": "thin",
+   "needs": "5 hosts of one role"
+  }
+ ],
+ "numbers": []
 }

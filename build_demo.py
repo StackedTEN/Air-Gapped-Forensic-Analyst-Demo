@@ -75,7 +75,12 @@ eng.answer(ENGAGE, {"exclude": "plant-*.corp.example", "safe_channel": "yes", "d
 SPEC = {"packages": str(EVIDENCE / "packages"), "velociraptor": str(EVIDENCE / "velociraptor"), "esxi": [str(EVIDENCE / "esxi")], "vpn": [str(EVIDENCE / "vpn")], "linux": [str(EVIDENCE / "linux")], "vcenter": [str(EVIDENCE / "vcenter")], "checks": [str(EVIDENCE / "checks")]}
 adding.write_sources(ENGAGE, SPEC)
 from afa.opening import open_path
-console = TestClient(create_app({"out": BASE / "collections", "collect": True}), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
+# what the investigation and the hunt of this demo wrote about themselves (make_investigation.py)
+from afa.investigating import Investigations
+PLAYED = {k: json.loads((HERE / "recorded" / f"{k}.json").read_text(encoding="utf-8")) for k in ("investigate", "hunt")}
+class Recorded(Investigations):
+    def record_for(self, packages): return PLAYED["investigate"]["record"]
+console = TestClient(create_app({"out": BASE / "collections", "collect": True, "investigations": Recorded(BASE / "collections")}), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
 TOKEN = console.get("/api/console").json()["token"]
 def press(where, /, **body):
     """One press on the tool's own page, followed to its end."""
@@ -114,7 +119,7 @@ for start, decision, reason in REVIEWS:
     press("review", finding=hit[0]["id"], digest=hit[0]["digest"], decision=decision, reason=reason)
 if "--serve" in sys.argv:          # the real tool with the same evidence, for check_demo.py to compare the pages with
     import uvicorn
-    app = create_app({"out": BASE / "collections", "collect": True})
+    app = create_app({"out": BASE / "collections", "collect": True, "investigations": Recorded(BASE / "collections")})
     with TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as c:
         head = {"X-AFA-Token": c.get("/api/console").json()["token"]}
         job = c.post("/api/open", json={"path": str(ENGAGE)}, headers=head).json()
@@ -145,7 +150,7 @@ def save(name, obj):
 mode, campaign = get("mode"), get("campaign")
 hosts = mode["hosts"]
 save("mode", {**mode, "opened": "demo"})
-for name in ("graph", "targets", "findings", "engagement", "evidence", "scope", "plan", "requests", "vpn", "known-good", "checks", "kits"):
+for name in ("graph", "targets", "findings", "engagement", "evidence", "scope", "plan", "requests", "vpn", "known-good", "checks", "kits", "complete"):
     save(name, get(name))
 save("campaign", campaign)
 save("pages", {"pages": get("pages")["pages"], "text": {p["name"]: get("pages/" + p["name"]) for p in get("pages")["pages"]}})
@@ -160,14 +165,14 @@ def search(look):
         r = eight.get("/api/work/" + r["id"]).json()
     if r["state"] != "done": sys.exit(f"The sweep of the practice set: {r}")
     return r["result"]
-def looks(items):          # the page itself says what its button looks for
-    js = re.search(r"function sweepable\(i\)\{.*?\n\}", (ROOT / "afa/static/index.html").read_text(encoding="utf-8"), re.S).group(0)
-    return json.loads(subprocess.run(["node", "-e", js + f";console.log(JSON.stringify({json.dumps(items)}.map(i=>sweepable(i).join('\\n'))))"], capture_output=True, text=True, check=True).stdout)
+looks = lambda items: ["\n".join(i["look_for"]) for i in items]
 eight_hosts = eight.get("/api/mode").json()["hosts"]
 hunts = {h: eight.get(f"/api/hunt?host={h}").json() for h in ("", *eight_hosts)}
 save("hunt8", {"hosts": eight_hosts, "hunts": hunts, "sweeps": {x: search(x) for x in dict.fromkeys(looks([i for h in hunts.values() for i in h["items"]])) if x}})
 kinds = re.findall(r'<option value="(\w*)"', re.search(r'id="rare-kind".*?</select>', (ROOT / "afa/static/index.html").read_text(encoding="utf-8"), re.S).group(0)) or [""]
 save("stack", {f"{h}|{k}": get(f"stack?host={h}&kind={k}") for h in ("", *hosts) for k in dict.fromkeys(["", *kinds])})
+page = get("investigate")
+save("investigate", {"page": {**{k: v for k, v in page.items() if k not in ("token", "runs", "earlier")}, "why_not": "", "computer": "OPS-WS-04", "folder": "C:\\Cases\\collections", "earlier": []}, **{k: v["states"] for k, v in PLAYED.items()}})
 answerer = get("answerer")
 save("answerer", {**answerer, "models": []})
 views = {}
