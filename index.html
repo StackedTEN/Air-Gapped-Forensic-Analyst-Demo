@@ -203,6 +203,7 @@
   thead th{text-align:left;font-size:12.5px;font-weight:600;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line);position:sticky;top:56px;background:var(--ink)}
   tbody td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--text-soft);line-height:1.5;word-break:break-word;font-variant-numeric:tabular-nums}
   td.short{white-space:nowrap}
+  table:not(.tl-table) td.long{min-width:110px}   /* wide enough for words, whatever stands beside it */
   tbody tr:hover{background:var(--ink2)}
   .tag::first-letter{text-transform:uppercase}
   .tag{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:5px}
@@ -439,7 +440,7 @@
   </div>
 </div>
 
-<!-- demo only: this copy of the console shows what AFA 3.2.0 (commit ea036ca) made from a made-up case. See build_demo.py. -->
+<!-- demo only: this copy of the console shows what AFA 3.2.0 (commit b1f96db) made from a made-up case. See build_demo.py. -->
 <script src="ask.js"></script>
 <script>window.DEMO={"collector": {"version": "2.17.0", "case_id": "IR-2026-045", "domain": "corp.example", "clock": {"WEB-01": ["3,607.012", "0.018"], "DB-02": ["0.004", "0.011"], "DC-01": ["-0.002", "0.009"]}, "limits": {"days": [1, 365, 7], "file_scan_seconds": [0, 86400, 120], "journal_seconds": [0, 86400, 120], "live_memory_seconds": [30, 86400, 120], "process_memory_seconds": [60, 86400, 300], "max_events": [100, 1000000, 2000], "host_timeout_seconds": [0, 604800, 0]}}, "decisions": {"confirmed": "confirmed", "dismissed": "set aside", "open": "needs more work"}, "states": {"open": "not asked yet", "asked": "asked", "part": "came in part", "received": "received", "unavailable": "does not exist or cannot be had", "withdrawn": "no longer needed"}, "titles": {"plan": "First collection plan", "requests": "What we need from you", "readout": "Readout", "report": "Incident report", "blocklist": "Block list", "targets": "Hosts to collect next", "campaign": "Campaign report", "findings": "Findings register", "sweep": "Indicator sweep", "stack": "Rare items", "hunt": "Hunt without intel", "attack-map": "ATT&CK map", "checks": "Light checks", "host-report": "Host report", "host-attack": "Host ATT&CK map", "host-brief": "Host brief", "page": "Page for the customer's staff"}, "sample": "C:\\AFA\\examples\\sample-case", "places": [{"name": "Home folder", "path": "C:\\Users\\you"}, {"name": "Desktop", "path": "C:\\Users\\you\\Desktop"}, {"name": "Downloads", "path": "C:\\Users\\you\\Downloads"}, {"name": "Drive C:", "path": "C:\\"}]};</script>
 <script src="demo.js"></script>

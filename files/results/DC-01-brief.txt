@@ -1,4 +1,4 @@
-INCIDENT BRIEF — DC-01    Severity: High
+INCIDENT BRIEF: DC-01    Severity: High
 
 An intrusion across 6 tactics, with persistence, traffic that fits command and control. Treat as a confirmed compromise.
 

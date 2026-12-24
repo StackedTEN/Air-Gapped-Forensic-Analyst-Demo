@@ -33,6 +33,16 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
 
+# text past the edge of the screen, past its own box, or squeezed into a column of a few letters
+MEASURE = """W=>{ const bad=[], walk=document.createTreeWalker(document.querySelector('#main')||document.body,NodeFilter.SHOW_TEXT); let n;
+  while(n=walk.nextNode()){ const t=n.data.trim(), e=n.parentElement; if(!t||e.closest('svg,script,style,select,textarea')) continue; let p=e, slides=false; while(p){ if(/auto|scroll|hidden/.test(getComputedStyle(p).overflowX)){ slides=true; break; } p=p.parentElement; }
+    const r=document.createRange(); r.selectNodeContents(n); const b=r.getBoundingClientRect(), out=e.parentElement.getBoundingClientRect(); if(!b.width) continue;
+    if(!slides&&b.right>W+1) bad.push('past the screen: '+t.slice(0,50));
+    else if(!slides&&b.right>out.right+2) bad.push('past its box: '+t.slice(0,50));
+    else if(t.length>14&&b.width<60&&b.height>90) bad.push('squeezed: '+t.slice(0,50)); }
+  return bad; }"""
+
+
 def plain(text):       # what is the demo's own, or this computer's, is no difference
     text = re.sub(r"/tmp/afa-demo((?:/[\w.\-\[\]]+)*)", lambda m: "C:\\Cases" + m.group(1).replace("/", "\\"), text)
     text = re.sub(re.escape(str(Path(TOOL_PATH).resolve())) + r"((?:/[\w.\-]+)*)", lambda m: "C:\\AFA" + m.group(1).replace("/", "\\"), text)
@@ -69,6 +79,8 @@ def read_all(pg, base, names, look=True):
             fits, home = pg.evaluate("(()=>{const r=document.querySelector('#homebtn').getBoundingClientRect();return [document.documentElement.scrollWidth<=screen.width||document.documentElement.scrollWidth<=innerWidth&&visualViewport.scale>=1,r.top>=0&&r.bottom<=innerHeight]})()")
             check(f"{name}: fits the screen", fits and pg.evaluate("innerWidth") <= pg.viewport_size["width"])
             check(f"{name}: the way back is in view", home)
+            bad = pg.evaluate(MEASURE, pg.viewport_size["width"])
+            check(f"{name}: no text is squeezed or cut {bad[:2]}", not bad)
     check(f"no script errors {errors[:3]}", not errors)
     return out
 
@@ -96,6 +108,12 @@ try:
             if n not in ("s_start", "s_runs"):       # what was opened and run on this computer
                 check(f"{n}: the same as in the tool", plain(ours[n]) == plain(theirs[n]))
         read_all(b.new_context(**sizes["phone"]).new_page(), DEMO, names)
+        for size, options in sizes.items():                  # the reports, as they open from the page
+            pg = b.new_context(**options).new_page()
+            for f in sorted((HERE / "files").rglob("*.html")):
+                pg.goto(DEMO + f.relative_to(HERE).as_posix())
+                bad = pg.evaluate(MEASURE, options["viewport"]["width"])
+                check(f"{size} {f.name}: no text is squeezed or cut {bad[:2]}", not bad)
         # ---- what can be pressed ----
         cx, asked, errors = b.new_context(**sizes["laptop"]), [], []
         pg = cx.new_page()

@@ -1,4 +1,4 @@
-INCIDENT BRIEF — DB-02    Severity: High
+INCIDENT BRIEF: DB-02    Severity: High
 
 An intrusion across 9 tactics, with persistence, traffic that fits command and control, data leaving, damage. Treat as a confirmed compromise.
 

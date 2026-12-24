@@ -1,4 +1,4 @@
-INCIDENT BRIEF — WEB-01    Severity: Critical
+INCIDENT BRIEF: WEB-01    Severity: Critical
 
 An intrusion across 6 tactics, with persistence, traffic that fits command and control and deliberate anti-forensics. Treat as a confirmed compromise.
 

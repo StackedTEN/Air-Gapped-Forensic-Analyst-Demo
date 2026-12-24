@@ -155,6 +155,7 @@
       account:"<b>Simulated.</b> Here Windows opens its own sign-in window and asks for an administrator of these hosts. The console never sees the password. This demo asks for nothing.",
       running:"<b>Simulated.</b> This is the real collector's output, played faster than it runs. A real run took about three minutes on our test machine. Nothing is contacted."};
     const above={s_start:"This demo holds one made-up case. What you see here is how the tool opens a case on your own computer.",
+      e_home:"An engagement is the job you do for one customer, from the first call to the signed report. This section keeps the paperwork of that job. The Case section below it holds the technical findings.",
       s_add:"The register, its hashes and its check are real, for made-up files. Adding more needs the tool, because a web page has no folders.",
       e_usb:"How a host is collected that cannot be reached over the network. Writing a drive needs the tool, because a web page has no drives.",
       s_results:"Every file below was written by the real tool from the made-up case. Press <b>Write it</b>, then open the file.",
