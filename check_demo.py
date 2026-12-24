@@ -105,7 +105,7 @@ try:
         check("the tool has the same pages", names == pages(b.new_page(**sizes["laptop"]), TOOL)[0])
         ours, theirs = read_all(b.new_page(**sizes["laptop"]), DEMO, names), read_all(b.new_page(**sizes["laptop"]), TOOL, names, look=False)
         for n in names:
-            if n not in ("s_start", "s_runs", "s_inv", "s_wide"):       # what was opened and run on this computer, and what only a Windows workstation can start
+            if n not in ("s_start", "s_runs", "s_inv", "s_wide", "s_coll"):       # what was opened and run on this computer, and what only a Windows workstation can start
                 check(f"{n}: the same as in the tool", plain(ours[n]) == plain(theirs[n]))
         read_all(b.new_context(**sizes["phone"]).new_page(), DEMO, names)
         for size, options in sizes.items():                  # the reports, as they open from the page
@@ -153,6 +153,20 @@ try:
         pg.wait_for_selector("#complete .find", timeout=90000)
         said = pg.inner_text("#main")
         check("s_inv: it ends with the case and its answers", "It began on WEB-01" in said and "fs-03" in said and "are written" in said)
+        at("s_coll")
+        pg.click("#au-go")
+        pg.wait_for_selector("#au-say .runbox.bad")
+        check("s_coll: nothing starts without a machine", "at least one machine" in pg.inner_text("#au-say"))
+        pg.fill("#au-host", "db-02")
+        pg.click("#au-go")
+        pg.wait_for_function("document.querySelector('#au-run')&&document.querySelector('#au-run').innerText.includes('Chosen')", timeout=15000)
+        check("s_coll: the live page fits", not pg.evaluate(MEASURE, 1440))
+        pg.wait_for_selector("#complete .find", timeout=90000)
+        at("s_coll")
+        pg.wait_for_selector("#au-run")
+        pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
+        said = pg.inner_text("#au-run")
+        check("s_coll: names what did not come and why", "The collection is done" in said and "fs-03" in said and "lab-99" in said)
         at("s_wide")
         pg.click("#au-go")
         pg.wait_for_function("document.querySelector('#au-run')&&document.querySelector('#au-run').innerText.includes('machines asked')", timeout=30000)

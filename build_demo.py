@@ -77,7 +77,7 @@ adding.write_sources(ENGAGE, SPEC)
 from afa.opening import open_path
 # what the investigation and the hunt of this demo wrote about themselves (make_investigation.py)
 from afa.investigating import Investigations
-PLAYED = {k: json.loads((HERE / "recorded" / f"{k}.json").read_text(encoding="utf-8")) for k in ("investigate", "hunt")}
+PLAYED = {k: json.loads((HERE / "recorded" / f"{k}.json").read_text(encoding="utf-8")) for k in ("investigate", "hunt", "collect")}
 class Recorded(Investigations):
     def record_for(self, packages): return PLAYED["investigate"]["record"]
 console = TestClient(create_app({"out": BASE / "collections", "collect": True, "investigations": Recorded(BASE / "collections")}), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))

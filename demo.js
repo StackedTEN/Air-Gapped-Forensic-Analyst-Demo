@@ -111,11 +111,12 @@
     const cut=r.stop?(r.stop-r.began)/1000:0, over=cut&&gone>cut+2, s={...at(cut||gone)}, end=steps.reduce((a,x)=>a+x.sec,0); delete s.sec;
     if(over) Object.assign(s,{state:"done",stopped:"the operator stopped it",detail:"the operator stopped it",now:{...s.now,step:"done",hosts:[]}});
     const done=s.state==="done";
-    return {...s,id:r.id,seconds:Math.floor(over?cut+2:Math.min(gone,end)),started_at:new Date(r.began).toISOString(),stopping:!!r.stop&&!done,can_open:done&&!over&&r.kind==="investigate",can_open_hunt:done&&!over&&r.kind==="hunt"};
+    return {...s,id:r.id,seconds:Math.floor(over?cut+2:Math.min(gone,end)),started_at:new Date(r.began).toISOString(),stopping:!!r.stop&&!done,can_open:done&&!over&&r.kind!=="hunt",can_open_hunt:done&&!over&&r.kind==="hunt"};
   }
   async function autoPress(at,b){
     if(at.length===1){
-      if(!(b.domain||"").trim()&&!(b.scope||"").trim()) no("Say which machines are in scope: the domain, or names, addresses, networks or OUs. Nothing outside it is ever contacted.");
+      if(b.kind==="collect"&&b.first==="host"&&!(b.host||"").trim()) no("Name at least one machine.");
+      if(!(b.domain||"").trim()&&!(b.scope||"").trim()&&!(b.kind==="collect"&&b.first==="host"&&b.list_is_scope)) no("Say which machines are in scope: the domain, or names, addresses, networks or OUs. Nothing outside it is ever contacted.");
       if(!(b.by||"").trim()) no("Say who you are: the name stands in the packages, in the evidence register and in the report.");
       for(const r of autos) if((await auto(r)).state!=="done") no("One is still running. One at a time.");
       const r={id:`${b.kind}-demo-${autos.length+1}`,kind:b.kind,ask:b.ask_account!==false,began:Date.now()}; autos.push(r); keepAutos(); return auto(r);
@@ -191,6 +192,7 @@
       account:"<b>Simulated.</b> Here Windows opens its own sign-in window and asks for an administrator of these hosts. The console never sees the password. This demo asks for nothing.",
       running:"<b>Simulated.</b> This is the real collector's output, played faster than it runs. A real run took about three minutes on our test machine. Nothing is contacted."};
     const above={s_inv:"<b>Simulated.</b> A web page contacts no machine. Press <b>Start the investigation</b>, and the demo plays what the tool's own loop did with the three made-up servers, beginning with WEB-01. Its lists, reasons and numbers are the loop's own. What you type here changes nothing.",
+      s_coll:"<b>Simulated.</b> A web page contacts no machine. Press <b>Collect them</b>, and the demo plays what the tool's own loop did when it was asked for DB-02, DC-01, a server that does not answer and one outside the scope. What you type here changes nothing.",
       s_wide:"<b>Simulated.</b> A web page contacts no machine. Press <b>Start the hunt</b>, and the demo plays what the tool's own loop did with eight made-up servers. They are no part of the case in this demo. What you type here changes nothing.",
       s_start:"This demo holds one made-up case. What you see here is how the tool opens a case on your own computer.",
       e_home:"An engagement is the job you do for one customer, from the first call to the signed report. This section keeps the paperwork of that job. The Case section below it holds the technical findings.",

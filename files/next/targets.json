@@ -26,6 +26,7 @@
  "collected": [
   {
    "host": "DB-02",
+   "collections": 1,
    "domain": "corp.example",
    "ips": [
     "192.0.2.12"
@@ -34,6 +35,7 @@
   },
   {
    "host": "DC-01",
+   "collections": 1,
    "domain": "corp.example",
    "ips": [
     "192.0.2.13"
@@ -42,6 +44,7 @@
   },
   {
    "host": "WEB-01",
+   "collections": 1,
    "domain": "corp.example",
    "ips": [
     "192.0.2.11"

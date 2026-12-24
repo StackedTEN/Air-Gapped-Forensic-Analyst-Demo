@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record an investigation and a hunt for the demo's pages "Investigate" and "Hunt the enterprise".
+"""Record an investigation, a hunt and a collection for the demo's pages "Investigate", "Hunt the enterprise" and "Collect machines".
 
     python make_investigation.py /path/to/Air-Gapped-Forensic-Analyst
 
@@ -58,3 +58,5 @@ record("investigate", {"kind": "investigate", "first": "host", "host": "web-01",
        lambda s: f"{s['packages']} packages")
 fleet = sorted(p.name for p in (ROOT / "examples/sample-fleet").iterdir() if p.is_dir())
 record("hunt", {"kind": "hunt", "scope": ", ".join([*fleet, "app-09"]), "exclude": "plant-*.corp.example", "follow": True, "case_id": "HUNT-2026-007"}, ROOT / "examples/sample-fleet", "", lambda s: f"{s['hunt']['leads']} leads, followed on {len(s['hunt']['followed'])}")
+# one that does not answer, and one that is not in the scope
+record("collect", {"kind": "collect", "first": "host", "host": "db-02\ndc-01\nfs-03\nlab-99", "scope": "db-02, dc-01, fs-03", "exclude": "plant-*.corp.example", "case_id": "IR-2026-045"}, ROOT / "examples/sample-case", "", lambda s: f"{s['packages']} packages")
