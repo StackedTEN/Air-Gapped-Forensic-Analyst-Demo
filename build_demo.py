@@ -8,6 +8,7 @@ answers those requests from the saved files, because a static site has no engine
 
     pip install -r <tool>/requirements.txt httpx
     python build_demo.py /path/to/Air-Gapped-Forensic-Analyst
+    python check_demo.py /path/to/Air-Gapped-Forensic-Analyst      # before publishing
 
 Writes index.html and data/*.json and ask.js. No real evidence, no model, no network.
 """
@@ -20,6 +21,7 @@ if not (ROOT / "afa").is_dir():
     sys.exit(f"Tool repo not found at {ROOT}. Usage: python build_demo.py <path-to-Air-Gapped-Forensic-Analyst>")
 os.chdir(ROOT)
 sys.path[:0] = [str(ROOT), str(HERE)]
+import make_runs
 import make_samples
 
 from fastapi.testclient import TestClient
@@ -57,6 +59,10 @@ for start, decision, reason in REVIEWS:
     if len(hit) != 1: sys.exit(f"Expected one finding that starts {start!r}, found {len(hit)}.")
     afa("engage", "review", ENGAGE, hit[0], decision, "--by", "Demo reviewer", *(["--reason", reason] if reason else []))
 SOURCE["engagement"] = ENGAGE
+if "--serve" in sys.argv:          # the real tool with the same evidence, for check_demo.py to compare the pages with
+    import uvicorn
+    uvicorn.run(create_app(SOURCE), host="127.0.0.1", port=8899, log_level="warning")
+    sys.exit()
 api = TestClient(create_app(SOURCE))
 
 def get(path):
@@ -80,6 +86,30 @@ views = {}
 for h in hosts:
     views[h] = get("host/" + h)
     save("host-" + h, views[h])
+
+# ---- the Collect memory button: made-up second collections, opened by the tool as if its button had brought them ----
+from afa import collecting
+if {k: (a, b, c) for k, (a, b, c) in collecting.CHECKS.items()} != make_runs.CHECKS: sys.exit("The button's checks changed in the tool. Update make_runs.py.")
+if list(make_runs.HOSTS) != hosts and sorted(make_runs.HOSTS) != sorted(hosts): sys.exit("The sample case has other hosts now. Update make_runs.py.")
+OUT = Path(tempfile.mkdtemp())
+made = make_runs.packages(ROOT, OUT / "made")
+runs = collecting.Runs(OUT, ready=lambda: "")
+button = TestClient(create_app({**SOURCE, "runs": runs}), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
+clocks, collector = {}, make_runs.S_VERSION(ROOT)
+for (h, check), pkg in made.items():
+    run = OUT / f"console-20260502-140400-{h.lower()}-{check}"
+    run.mkdir()
+    pkg.rename(run / "package")
+    (run / "job.json").write_text(json.dumps({"host": h, "case_id": mode["case_id"], "started_at": make_runs.NOW}))
+    (run / "state.json").write_text(json.dumps({"state": "done", "detail": "package"}))
+    r = button.get(f"/api/collect/{run.name}/host/{h}")
+    r.raise_for_status()
+    page = r.json()
+    if not page["custody"]["ok"]: sys.exit(f"{h} {check}: the made-up package does not verify.")
+    page["run"]["folder"] = ""
+    save(f"run-{h}-{check}", page)
+    clock = json.loads((run / "package/manifest.json").read_text())["clock"]
+    clocks[h] = [f"{clock['offset_seconds']:,.3f}", f"{clock['uncertainty_seconds']:.3f}"]
 
 # ---- Ask: the tool's own rules and its own sentences (see ask_port.py) --------------------
 import ask_port
@@ -113,13 +143,13 @@ def put(old, new):
     html = html.replace(old, new)
 
 layer = (HERE / "demo_layer.html").read_text(encoding="utf-8")
-part = lambda name: re.search(rf"<!--{name}-->\n(.*?)\n<!--/{name}-->", layer, re.S).group(1).replace("{{VERSION}}", VERSION).replace("{{COMMIT}}", COMMIT)
+part = lambda name: re.search(rf"<!--{name}-->\n(.*?)\n<!--/{name}-->", layer, re.S).group(1).replace("{{VERSION}}", VERSION).replace("{{COMMIT}}", COMMIT).replace("{{COLLECTOR}}", json.dumps({"version": collector, "case_id": mode["case_id"], "domain": "corp.example", "clock": clocks}))
 put("<title>Air-Gapped Forensic Analyst</title>", "<title>Air-Gapped Forensic Analyst</title>\n" + part("head"))
 put("</style>\n</head>", part("style") + "\n</style>\n</head>")
-put("      <h1>Forensic Analyst</h1>\n    </div>", "      <h1>Forensic Analyst</h1>\n    </div>\n" + part("badge"))
-put("</span> runs locally · no egress</div>", "</span> the real tool runs locally · no egress</div>")
+put("</span> Runs locally, sends nothing out</div>", "</span> The real tool runs locally</div>")
 put('  <div class="col">\n', '  <div class="col">\n' + part("banner") + "\n")
 put("<script>\nconst $ =", part("script") + "\n<script>\nconst $ =")
+put("</script>\n</body>", "</script>\n" + part("after") + "\n</body>")
 (HERE / "index.html").write_text(html, encoding="utf-8")
 total = sum(p.stat().st_size for p in DATA.glob("*.json"))
 print(f"AFA {VERSION} ({COMMIT}): {len(hosts)} hosts, Ask identical to the tool on {asked:,} questions, data {total // 1024} KB, page {len(html) // 1024} KB")
