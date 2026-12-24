@@ -150,6 +150,22 @@ for name in ("graph", "targets", "findings", "engagement", "evidence", "scope", 
 save("campaign", campaign)
 save("pages", {"pages": get("pages")["pages"], "text": {p["name"]: get("pages/" + p["name"]) for p in get("pages")["pages"]}})
 save("hunt", {h: get(f"hunt?host={h}") for h in ("", *hosts)})
+# the case has three servers, too few to hunt in. The tool's own sample of eight is saved beside it, for the Hunt page only.
+shutil.copytree("examples/sample-fleet", BASE / "practice")
+eight = TestClient(create_app({"packages": str(BASE / "practice")}), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
+def search(look):
+    r = eight.post("/api/sweep", json={"indicators": look, "from_analysis": False}, headers={"X-AFA-Token": eight.get("/api/console").json()["token"]}).json()
+    while r["state"] == "running":
+        time.sleep(0.05)
+        r = eight.get("/api/work/" + r["id"]).json()
+    if r["state"] != "done": sys.exit(f"The sweep of the practice set: {r}")
+    return r["result"]
+def looks(items):          # the page itself says what its button looks for
+    js = re.search(r"function sweepable\(i\)\{.*?\n\}", (ROOT / "afa/static/index.html").read_text(encoding="utf-8"), re.S).group(0)
+    return json.loads(subprocess.run(["node", "-e", js + f";console.log(JSON.stringify({json.dumps(items)}.map(i=>sweepable(i).join('\\n'))))"], capture_output=True, text=True, check=True).stdout)
+eight_hosts = eight.get("/api/mode").json()["hosts"]
+hunts = {h: eight.get(f"/api/hunt?host={h}").json() for h in ("", *eight_hosts)}
+save("hunt8", {"hosts": eight_hosts, "hunts": hunts, "sweeps": {x: search(x) for x in dict.fromkeys(looks([i for h in hunts.values() for i in h["items"]])) if x}})
 kinds = re.findall(r'<option value="(\w*)"', re.search(r'id="rare-kind".*?</select>', (ROOT / "afa/static/index.html").read_text(encoding="utf-8"), re.S).group(0)) or [""]
 save("stack", {f"{h}|{k}": get(f"stack?host={h}&kind={k}") for h in ("", *hosts) for k in dict.fromkeys(["", *kinds])})
 answerer = get("answerer")

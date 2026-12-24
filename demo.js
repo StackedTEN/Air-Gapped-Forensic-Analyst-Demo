@@ -102,6 +102,12 @@
   const link=a=>{ const n=new URLSearchParams(a.getAttribute("href").split("?")[1]).get("name"); a.setAttribute("href","files/"+n.split("/").map(encodeURIComponent).join("/")); if(/\.docx$/.test(n)) a.setAttribute("download",n.split("/").pop()); };
   new MutationObserver(()=>document.querySelectorAll('a[href^="/api/results/file"]').forEach(link)).observe(document.documentElement,{childList:true,subtree:true});
 
+  // ---- the Hunt page: three servers are too few to compare, so the tool's own sample of eight can be shown there ----
+  let eight=false, fromEight=false;
+  window.demoEight=on=>{ eight=on; show("c_hunt"); };
+  const hunting=()=>eight?`<b>Practice set.</b> Eight made-up servers, HUNT-2026-007, compared by the real tool. They are no part of the case in this demo. <a href="#c_hunt" onclick="event.preventDefault();demoEight(false)">Back to the case's three servers</a>`
+    :`The three servers of this case are too few to compare. The tool also ships with eight made-up servers to practice on. <span class="acts"><button class="btn" onclick="demoEight(true)">Show a hunt with eight servers</button></span>`;
+
   const FIXED={"scope":"The plan and the reports of this demo were worked out from these answers when it was built, so they stay as they are. In the tool, a changed answer changes the plan.",
     "known-good":"The block list of this demo was worked out when it was built, so this list stays empty. In the tool, a change is used at once.",
     "targets":"The demo has the list that the tool worked out from the case. Looking for your own indicators needs the tool.",
@@ -115,7 +121,10 @@
     if(name==="forget") return {recent:[]};
     if(name==="verify"){ if(b.image) no(FOLDERS); return work("Hashing every package again",(await data("work")).verify,1.5); }
     if(name==="register/check") return work("Checking the evidence register",(await data("work")).register,1.5);
-    if(name==="sweep"){ if((b.indicators||"").trim()||b.from_analysis===false) no("The demo searches for what the analysis found. Leave the list empty and the box ticked. Your own indicators need the tool, because the search runs over the evidence itself.");
+    if(name==="sweep"){ const saved=(await data("hunt8")).sweeps[(b.indicators||"").trim()];
+      if(saved&&!b.from_analysis){ fromEight=true; return work("Sweeping every host",saved,1.5); }
+      fromEight=false; const said=document.querySelector("#demo-above"); if(said) said.remove();
+      if((b.indicators||"").trim()||b.from_analysis===false) no("The demo searches for what the analysis found. Leave the list empty and the box ticked. Your own indicators need the tool, because the search runs over the evidence itself.");
       return work("Sweeping every host",(await data("work")).sweep,2); }
     if(name==="open"){ if(b.path!==D.sample) no("This demo holds one made-up case. On your own computer, the tool opens any folder, .zip or engagement from here."); return work("Opening the sample case",{kind:"case",case_id:C.case_id},1.2); }
     if(FIXED[name]) no(FIXED[name]);
@@ -124,7 +133,7 @@
   async function look(name,q){
     const p=new URLSearchParams(q);
     if(name==="console") return {token:"demo",allowed:true,mode:"case",places:D.places,recent:[],sample:D.sample};
-    if(name==="hunt") return (await data("hunt"))[p.get("host")||""];
+    if(name==="hunt") return (eight?(await data("hunt8")).hunts:await data("hunt"))[p.get("host")||""];
     if(name==="stack") return (await data("stack"))[`${p.get("host")||""}|${p.get("kind")||""}`];
     if(name==="pages") return data("pages");
     if(name.startsWith("pages/")) return (await data("pages")).text[name.slice(6)];
@@ -170,9 +179,12 @@
       if(go&&!document.querySelector("#cm-demo")) go.insertAdjacentHTML("afterend",note("<b>Simulated.</b> There is no host behind a web page, so the demo plays a run from start to finish and opens the result. The evidence is made up. What it means was worked out by the real engine. The days, times and limits under More choices do not change the result here.","cm-demo"));
     };
     window.show=function(v,...a){
+      if(v==="c_hunt") above.c_hunt=hunting();
+      if(v==="c_sweep"){ if(SWEEPFOR||fromEight) above.c_sweep="<b>Practice set.</b> This search ran over the eight made-up servers of the Hunt page, not over the case in this demo."; else delete above.c_sweep; }
       const r=page.call(this,v,...a), box=document.querySelector("#main .shown span"), head=document.querySelector("#main header.vhead");
       if(box&&!box.dataset.demo){ box.dataset.demo=1; box.insertAdjacentHTML("afterbegin","<b>Simulated second collection.</b> "); }
       if(head&&above[v]&&!document.querySelector("#demo-above")) head.insertAdjacentHTML("afterend",note(above[v],"demo-above"));
+      if(v==="c_hunt"&&eight) data("hunt8").then(d=>{ const pick=document.querySelector("#hunt-host"); if(pick) pick.innerHTML=`<option value="">Every host</option>`+d.hosts.map(h=>`<option>${h}</option>`).join(""); });
       return r;
     };
   };

@@ -11,6 +11,7 @@ This is the tool's own console over the tool's own output, for a made-up intrusi
 - **The reports and files** were written by the real tool when the demo was built, and open from the page.
 - **Ask** gives the same answer as the tool's offline mode, for any question. The build translates the tool's own question rules into the page (`ask_port.py`), then puts thousands of questions to both and stops if one answer differs.
 - **Collect memory is simulated.** There is no host behind a web page, so the button plays a run: the stages and messages of the real one, faster, and then the result. `make_runs.py` makes the evidence up in the collector's own format. The real engine then reads it, so the result is what the tool says about such evidence. Nothing is contacted and no account is asked for.
+- **Hunting** needs more than three servers. The Hunt page can also show the tool's own sample of eight made-up servers, and says so while it does.
 - **Reviews and requests** can be changed. That stays in the browser tab.
 - **Not here:** collecting from a live host, opening or adding files of your own, sweeping for your own indicators, and the local model that can phrase answers. A press on one of these says that it needs the tool.
 

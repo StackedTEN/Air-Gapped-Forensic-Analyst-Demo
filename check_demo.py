@@ -9,7 +9,7 @@
 3. what can be pressed works: a report is written and opens, a review and a request are kept, the packages are hashed, the sweep runs, a press that needs the tool says so
 4. Collect memory runs from the press to the result on each host, says at each stage that it is simulated, can be stopped, takes several hosts, and asks nothing of any other address
 """
-import functools, http.server, re, subprocess, sys, threading, time, urllib.request
+import functools, http.server, json, re, subprocess, sys, threading, time, urllib.request
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -140,6 +140,24 @@ try:
             pg.click(button)
             pg.wait_for_function("w=>document.querySelector('#main').innerText.includes(w)", arg=words, timeout=15000)
             check(f"{name}: {words}", True)
+        at("c_hunt")                                         # three servers are too few, and the eight of the sample show a hunt
+        check("c_hunt: says what to do next", "There is not enough here to compare" in pg.inner_text("#hunt"))
+        pg.click("text=Show a hunt with eight servers")
+        pg.wait_for_selector("#hunt .find")
+        check("c_hunt: the practice set has leads and says what it is", pg.locator("#hunt .find").count() >= 9 and "no part of the case" in pg.inner_text("#demo-above"))
+        check("c_hunt: the practice set fits", not pg.evaluate(MEASURE, 1440))
+        for k in range(pg.locator("#hunt [data-look]").count()):
+            pg.locator("#hunt [data-look]").nth(k).click()
+            pg.wait_for_selector("#sw-out .find", timeout=15000)
+            check(f"c_sweep: lead {k + 1} is looked for", "Practice set." in pg.inner_text("#demo-above") and not pg.query_selector("#main .runbox.bad"))
+            pg.click("#nav [data-v=c_hunt]")
+            pg.wait_for_selector("#hunt .find")
+        pg.wait_for_function("document.querySelectorAll('#hunt-host option').length===9")
+        pg.select_option("#hunt-host", "APP-15")
+        pg.wait_for_function("n=>document.querySelectorAll('#hunt .find').length===n", arg=len(json.loads((HERE / 'data/hunt8.json').read_text(encoding='utf-8'))['hunts']['APP-15']['items']))
+        pg.click("text=Back to the case's three servers")
+        pg.wait_for_function("document.querySelector('#hunt').innerText.includes('There is not enough here to compare')")
+        check("c_hunt: and back to the case", pg.locator("#hunt-host option").count() == 4)
         at("c_findings")
         before = pg.inner_text("#findings .callout p").split(" still to review")[0].split()[-1]
         one = pg.locator("details.find:has(.review):has-text('not reviewed')").first
