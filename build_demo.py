@@ -12,7 +12,7 @@ answers those requests from the saved files, because a static site has no engine
 
 Writes index.html and data/*.json and ask.js. No real evidence, no model, no network.
 """
-import json, os, re, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -25,7 +25,6 @@ import make_runs
 import make_samples
 
 from fastapi.testclient import TestClient
-from afa import esxi, linux, vcenter, vpn
 from afa.gui import create_app
 
 VERSION = re.search(r'__version__\s*=\s*"([^"]+)"|^version\s*=\s*"([^"]+)"',
@@ -35,85 +34,183 @@ COMMIT = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=
 
 SAMPLES = HERE / "samples"
 make_samples.main()
-SOURCE = {"packages": "examples/sample-case", "velociraptor": Path("examples/sample-velociraptor"), "esxi": esxi.load([Path("examples/sample-esxi")]),
-          "vpn": vpn.load([SAMPLES / "vpn"]), "linux": linux.load([SAMPLES / "linux"]), "vcenter": vcenter.load([SAMPLES / "vcenter/vc-01"])}
 
-# An engagement folder beside the case, made with the tool's own commands, so the Findings page shows reviews.
-def afa(*args):
-    done = subprocess.run([sys.executable, "-m", "afa.cli", *map(str, args)], capture_output=True, text=True)
-    if done.returncode: sys.exit(f"afa {' '.join(map(str, args[:3]))}: {done.stdout[-600:]}{done.stderr[-600:]}")
-ENGAGE = Path(tempfile.mkdtemp()) / "engagement"
-afa("engage", "start", ENGAGE, "--case", "IR-2026-045", "--customer", "Example Corp (synthetic)")
-from afa import engagement
-engagement.answer(ENGAGE, {"exclude": "none"})     # without an answer the tool gives no line to collect with
-afa("engage", "use", ENGAGE, "--packages", "examples/sample-case", "--velociraptor", "examples/sample-velociraptor", "--esxi", "examples/sample-esxi",
-    "--vpn", SAMPLES / "vpn", "--linux", SAMPLES / "linux", "--vcenter", SAMPLES / "vcenter/vc-01")
-from afa.casebook import register_of
-from afa.correlate import open_case
-case = open_case("examples/sample-case", velociraptor=SOURCE["velociraptor"], vpn=SOURCE["vpn"], esxi=SOURCE["esxi"], linux=SOURCE["linux"], vcenter=SOURCE["vcenter"])
+# ---- everything lies in one neutral folder, and the made-up engagement has the case's own clock -------------
+import shutil
+from datetime import date, datetime, timedelta, timezone
+from afa import adding, casereport, engagement as eng, register, report
+
+BASE = Path(tempfile.gettempdir()) / "afa-demo"      # shown as C:\\Cases
+shutil.rmtree(BASE, ignore_errors=True)
+EVIDENCE, ENGAGE = BASE / "evidence", BASE / "IR-2026-045"
+for src, name in (("examples/sample-case", "packages"), ("examples/sample-velociraptor", "velociraptor"), ("examples/sample-esxi", "esxi"), (SAMPLES / "vpn", "vpn"), (SAMPLES / "linux", "linux"), (SAMPLES / "vcenter", "vcenter"), (SAMPLES / "checks", "checks")):
+    shutil.copytree(src, EVIDENCE / name)
+WHO = "Demo analyst"
+
+
+class Clock(datetime):
+    """The time in the made-up case. Each look at it moves it on by a few seconds."""
+    at = datetime(2026, 5, 2, 10, 26, tzinfo=timezone.utc)
+
+    @classmethod
+    def now(cls, tz=None):
+        cls.at += timedelta(seconds=7)
+        return cls.at if tz else cls.at.replace(tzinfo=None)
+
+
+class Day(date):
+    @classmethod
+    def today(cls): return Clock.at.date()
+
+
+for m in (eng, register, casereport, report): m.datetime = Clock
+eng.date = Day
+def clock(hour, minute): Clock.at = datetime(2026, 5, 2, hour, minute, tzinfo=timezone.utc)
+
+clock(10, 26)
+eng.start(ENGAGE, "IR-2026-045", "Example Corp (made up)")
+eng.answer(ENGAGE, {"exclude": "plant-*.corp.example", "safe_channel": "yes", "decider": "The head of IT operations, by phone at any hour", "noticed": "Files on DB-02 got the ending .k7sample, and every folder has the same note",
+                    "noticed_at": "2026-05-02", "time_zone": "UTC", "encrypting_now": "no", "affected": "DB-02", "domain_controllers": "DC-01", "domain": "corp.example", "winrm": "yes", "esxi": "yes", "esxi_restarted": "no", "vcenter": "yes",
+                    "vpn": "Cisco ASA", "vpn_mfa": "yes", "linux": "yes", "dhcp_dns": "yes", "edr": "Microsoft Defender", "siem": "Firewall and VPN logs, 30 days", "cloud": "no", "backups": "yes", "done_already": "Nothing yet"}, WHO)
+SPEC = {"packages": str(EVIDENCE / "packages"), "velociraptor": str(EVIDENCE / "velociraptor"), "esxi": [str(EVIDENCE / "esxi")], "vpn": [str(EVIDENCE / "vpn")], "linux": [str(EVIDENCE / "linux")], "vcenter": [str(EVIDENCE / "vcenter")], "checks": [str(EVIDENCE / "checks")]}
+adding.write_sources(ENGAGE, SPEC)
+from afa.opening import open_path
+console = TestClient(create_app({"out": BASE / "collections", "collect": True}), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
+TOKEN = console.get("/api/console").json()["token"]
+def press(where, /, **body):
+    """One press on the tool's own page, followed to its end."""
+    r = console.post("/api/" + where, json=body, headers={"X-AFA-Token": TOKEN}).json()
+    while str(r.get("id", "")).startswith("work-") and r["state"] == "running":
+        time.sleep(0.05)
+        r = console.get("/api/work/" + r["id"]).json()
+    if r.get("detail") and "error" not in r and r.get("state") != "done": sys.exit(f"{where} {str(body)[:120]}: {r['detail']}")
+    return r.get("result", r)
+press("open", path=str(ENGAGE))
+press("person", name=WHO)
+clock(10, 34)
+PLAN = press("results", id="plan")
+asked = {r["key"]: r["id"] for r in eng.requests(ENGAGE)["items"]}
+clock(10, 48)
+for key, to, due in (("rules", "The head of IT operations", "2026-05-02"), ("esxi", "The virtualization team", "2026-05-02"), ("memory", "The virtualization team", "2026-05-02"), ("vpn", "The network team", "2026-05-02"),
+                     ("windows", "The head of IT operations", "2026-05-02"), ("names", "The network team", "2026-05-04"), ("vcenter", "The virtualization team", "2026-05-02"), ("linux", "The web team", "2026-05-03"), ("central", "The security team", "2026-05-02")):
+    if key not in asked: sys.exit(f"The first plan has no request {key!r} any more. Update build_demo.py.")
+    eng.set_request(ENGAGE, asked[key], "asked", WHO, to, due)
+clock(12, 20)
+for key, kind, who in (("esxi", "esxi", "The virtualization team"), ("vcenter", "vcenter", "The virtualization team"), ("linux", "linux", "The web team"), ("vpn", "vpn", "The network team")):
+    eng.receive(ENGAGE, asked[key], [EVIDENCE / kind], who, "The customer's file share", WHO)
+eng.set_request(ENGAGE, asked["memory"], "unavailable", WHO, note="Their storage has no room for a snapshot with memory.")
+eng.set_request(ENGAGE, asked["windows"], "withdrawn", WHO, note="The account came by phone, and the three servers are collected.")
+clock(12, 52)
+adding.record(ENGAGE, SPEC, WHO, lambda text="": None)
+press("open", path=str(ENGAGE))
+if (left := console.get("/api/evidence").json())["unrecorded"]: sys.exit(f"Not in the register: {left['unrecorded']}")
+clock(15, 10)
 REVIEWS = [("WEB-01 -> DB-02 as svc_backup", "confirmed", ""), ("DB-02 -> DC-01 as svc_backup", "confirmed", ""),
            ("svc_backup asked for a ticket to fs-03", "open", "FS-03 has no package yet. Collect it before this is settled.")]
-items = register_of(case, None)["items"]
+items = console.get("/api/findings").json()["register"]["items"]
 for start, decision, reason in REVIEWS:
-    hit = [i["id"] for i in items if i["statement"].startswith(start)]
+    hit = [i for i in items if i["statement"].startswith(start)]
     if len(hit) != 1: sys.exit(f"Expected one finding that starts {start!r}, found {len(hit)}.")
-    afa("engage", "review", ENGAGE, hit[0], decision, "--by", "Demo reviewer", *(["--reason", reason] if reason else []))
-SOURCE["engagement"] = ENGAGE
+    press("review", finding=hit[0]["id"], digest=hit[0]["digest"], decision=decision, reason=reason)
 if "--serve" in sys.argv:          # the real tool with the same evidence, for check_demo.py to compare the pages with
     import uvicorn
-    uvicorn.run(create_app(SOURCE), host="127.0.0.1", port=8899, log_level="warning")
+    app = create_app({"out": BASE / "collections", "collect": True})
+    with TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as c:
+        head = {"X-AFA-Token": c.get("/api/console").json()["token"]}
+        job = c.post("/api/open", json={"path": str(ENGAGE)}, headers=head).json()
+        while c.get("/api/work/" + job["id"]).json()["state"] == "running": time.sleep(0.1)
+        c.post("/api/person", json={"name": WHO}, headers=head)
+    uvicorn.run(app, host="127.0.0.1", port=8899, log_level="warning")
     sys.exit()
-api = TestClient(create_app(SOURCE))
+
+def seen(text, sep="\\\\"):
+    """No path of the computer that built this. The made-up case lies under C:\\Cases, and the tool in C:\\AFA. `sep`: a backslash as it is written in JSON, or a plain one."""
+    for here, there in ((BASE, "Cases"), (ROOT, "AFA")):
+        text = re.sub(re.escape(str(here)) + r"((?:/[\w.\-\[\]]+)*)", lambda m: f"C:{sep}{there}" + m.group(1).replace("/", sep), text)
+    if hit := re.search(r"/(?:home|root|tmp)/[^\"]{0,60}", re.sub(r"/home/deploy[^\"]*", "", text)): sys.exit(f"A path of this computer would be shown: {hit.group(0)}")
+    return text
 
 def get(path):
-    r = api.get("/api/" + path)
+    r = console.get("/api/" + path)
     r.raise_for_status()
     return r.json()
 
-DATA = HERE / "data"
-DATA.mkdir(exist_ok=True)
-for old in DATA.glob("*.json"):
-    old.unlink()
+DATA, FILES = HERE / "data", HERE / "files"
+for d in (DATA, FILES):
+    shutil.rmtree(d, ignore_errors=True)
+    d.mkdir()
 def save(name, obj):
-    (DATA / f"{name}.json").write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    (DATA / f"{name}.json").write_text(seen(json.dumps(obj, separators=(",", ":"), ensure_ascii=False)), encoding="utf-8")
 
 mode, campaign = get("mode"), get("campaign")
 hosts = mode["hosts"]
-for name in ("mode", "graph", "stack", "hunt", "targets", "findings"):
+save("mode", {**mode, "opened": "demo"})
+for name in ("graph", "targets", "findings", "engagement", "evidence", "scope", "plan", "requests", "vpn", "known-good", "checks", "kits"):
     save(name, get(name))
 save("campaign", campaign)
+save("pages", {"pages": get("pages")["pages"], "text": {p["name"]: get("pages/" + p["name"]) for p in get("pages")["pages"]}})
+save("hunt", {h: get(f"hunt?host={h}") for h in ("", *hosts)})
+kinds = re.findall(r'<option value="(\w*)"', re.search(r'id="rare-kind".*?</select>', (ROOT / "afa/static/index.html").read_text(encoding="utf-8"), re.S).group(0)) or [""]
+save("stack", {f"{h}|{k}": get(f"stack?host={h}&kind={k}") for h in ("", *hosts) for k in dict.fromkeys(["", *kinds])})
+answerer = get("answerer")
+save("answerer", {**answerer, "models": []})
 views = {}
 for h in hosts:
     views[h] = get("host/" + h)
     save("host-" + h, views[h])
 
-# ---- the Collect memory button: made-up second collections, opened by the tool as if its button had brought them ----
+# ---- what the pages can start: done once here by the tool, and shown when somebody presses ----------------
+clock(15, 40)
+before = get("results")
+made = {"list": {**before, "files": [f for f in before["files"]]}, "files": {}, "of": {}}
+def result(key, **body):
+    r = press("results", replace=True, **body)
+    made["of"][key] = r
+    for f in r["files"]:
+        at = ENGAGE / f["name"]
+        (FILES / f["name"]).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(at, FILES / f["name"])
+        made["files"][f["name"]] = at.stat().st_size
+made["of"]["plan"] = PLAN
+for f in PLAN["files"]:
+    (FILES / f["name"]).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ENGAGE / f["name"], FILES / f["name"])
+    made["files"][f["name"]] = (ENGAGE / f["name"]).stat().st_size
+for r in before["results"]:
+    if r["id"] == "plan": continue
+    for h in (hosts if r["host"] else [""]): result(r["id"] + (f"|{h}" if h else ""), id=r["id"], host=h)
+for p in get("pages")["pages"]: result("page|" + p["name"], id="page", page=p["name"])
+for f in made["list"]["files"]: f["at"] = Clock.at.timestamp()
+save("results", made)
+for f in FILES.rglob("*"):          # nothing of this computer in a report either
+    if f.is_file() and f.suffix in (".html", ".txt", ".csv", ".json"):
+        f.write_text(seen(f.read_text(encoding="utf-8"), "\\\\" if f.suffix == ".json" else "\\"), encoding="utf-8")
+save("work", {"verify": press("verify"), "sweep": press("sweep", indicators="", from_analysis=True), "register": press("register/check", rehash=True)})
+
+# ---- the Collect button: made-up second collections, opened by the tool as if its button had brought them ----
 from afa import collecting
-if {k: (a, b, c) for k, (a, b, c) in collecting.CHECKS.items()} != make_runs.CHECKS: sys.exit("The button's checks changed in the tool. Update make_runs.py.")
-if list(make_runs.HOSTS) != hosts and sorted(make_runs.HOSTS) != sorted(hosts): sys.exit("The sample case has other hosts now. Update make_runs.py.")
-OUT = Path(tempfile.mkdtemp())
-made = make_runs.packages(ROOT, OUT / "made")
-runs = collecting.Runs(OUT, ready=lambda: "")
-button = TestClient(create_app({**SOURCE, "runs": runs}), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
+if {k: tuple(v) for k, v in collecting.CHECKS.items()} != make_runs.CHECKS: sys.exit("The button's checks changed in the tool. Update make_runs.py.")
+if sorted(make_runs.HOSTS) != sorted(hosts): sys.exit("The sample case has other hosts now. Update make_runs.py.")
+packages = make_runs.packages(ROOT, BASE / "made")
 clocks, collector = {}, make_runs.S_VERSION(ROOT)
-for (h, check), pkg in made.items():
-    run = OUT / f"console-20260502-140400-{h.lower()}-{check}"
-    run.mkdir()
+for (h, check), pkg in packages.items():
+    run = BASE / "collections" / f"console-20260502-140400-{h.lower()}-{check}"
+    run.mkdir(parents=True)
     pkg.rename(run / "package")
-    (run / "job.json").write_text(json.dumps({"host": h, "case_id": mode["case_id"], "started_at": make_runs.NOW}))
+    (run / "job.json").write_text(json.dumps({"host": h, "computer": f"{h}.corp.example", "case_id": mode["case_id"], "started_at": make_runs.NOW}))
     (run / "state.json").write_text(json.dumps({"state": "done", "detail": "package"}))
-    r = button.get(f"/api/collect/{run.name}/host/{h}")
-    r.raise_for_status()
-    page = r.json()
+    page = get(f"collect/{run.name}/host/{h}")
     if not page["custody"]["ok"]: sys.exit(f"{h} {check}: the made-up package does not verify.")
-    page["run"]["folder"] = ""
+    page["run"]["folder"] = "C:\\Cases\\collections"
     save(f"run-{h}-{check}", page)
-    clock = json.loads((run / "package/manifest.json").read_text())["clock"]
-    clocks[h] = [f"{clock['offset_seconds']:,.3f}", f"{clock['uncertainty_seconds']:.3f}"]
+    c = json.loads((run / "package/manifest.json").read_text())["clock"]
+    clocks[h] = [f"{c['offset_seconds']:,.3f}", f"{c['uncertainty_seconds']:.3f}"]
 
 # ---- Ask: the tool's own rules and its own sentences (see ask_port.py) --------------------
 import ask_port
 from afa import providers as P, sysmon
+from afa.opening import read_case, sources_of
+case = read_case(sources_of(ENGAGE))["case"]
 
 facts = {h: {**{k: bool(getattr(e, k)) for k in ("journal", "sysmon", "process_memory", "live_memory", "shimcache", "amcache", "filesystem", "prefetch", "browser", "programs", "network", "processes")},
              "sysmon": sysmon.present(e), "memory": {"files": bool(e.memory.get("files"))}, "events": [{"event_id": i} for i in sorted({x.get("event_id") for x in e.events} - {None})]} for h, e in case.evidence.items()}
@@ -125,7 +222,7 @@ about = {"evidence": {h: {"dhcp": {}, "process_memory": bool(e.process_memory)} 
 ask_js = ask_port.rules_js(P, facts, about, None) + ask_port.LOOKUP
 answers, known = ask_port.bank(P, case)
 def real(q, h):
-    r = api.post("/api/ask", json={"question": q, **({"host": h} if h else {})}).json()
+    r = console.post("/api/ask", json={"question": q, **({"host": h} if h else {})}).json()
     return {"text": r["text"], "grounded": r["grounded"], "tool_calls": r["tool_calls"]}
 asked, wrong = ask_port.check(ask_js, answers, real, ask_port.questions(P, known, hosts, sorted((ROOT / "tests").glob("test_*.py"))), hosts)
 if wrong:
@@ -142,8 +239,11 @@ def put(old, new):
         sys.exit(f"The console changed: expected exactly one {old!r}, found {html.count(old)}. Update build_demo.py.")
     html = html.replace(old, new)
 
+from afa import casebook, results as made_by
+DEMO = {"collector": {"version": collector, "case_id": mode["case_id"], "domain": "corp.example", "clock": clocks, "limits": collecting.NUMBERS}, "decisions": casebook.DECISIONS, "states": eng.STATES, "titles": made_by.TITLES,
+        "sample": "C:\\AFA\\examples\\sample-case", "places": [{"name": n, "path": f"C:\\{p}"} for n, p in (("Home folder", "Users\\you"), ("Desktop", "Users\\you\\Desktop"), ("Downloads", "Users\\you\\Downloads"), ("Drive C:", ""))]}
 layer = (HERE / "demo_layer.html").read_text(encoding="utf-8")
-part = lambda name: re.search(rf"<!--{name}-->\n(.*?)\n<!--/{name}-->", layer, re.S).group(1).replace("{{VERSION}}", VERSION).replace("{{COMMIT}}", COMMIT).replace("{{COLLECTOR}}", json.dumps({"version": collector, "case_id": mode["case_id"], "domain": "corp.example", "clock": clocks}))
+part = lambda name: re.search(rf"<!--{name}-->\n(.*?)\n<!--/{name}-->", layer, re.S).group(1).replace("{{VERSION}}", VERSION).replace("{{COMMIT}}", COMMIT).replace("{{DEMO}}", json.dumps(DEMO))
 put("<title>Air-Gapped Forensic Analyst</title>", "<title>Air-Gapped Forensic Analyst</title>\n" + part("head"))
 put("</style>\n</head>", part("style") + "\n</style>\n</head>")
 put("</span> Runs locally, sends nothing out</div>", "</span> The real tool runs locally</div>")
@@ -152,4 +252,5 @@ put("<script>\nconst $ =", part("script") + "\n<script>\nconst $ =")
 put("</script>\n</body>", "</script>\n" + part("after") + "\n</body>")
 (HERE / "index.html").write_text(html, encoding="utf-8")
 total = sum(p.stat().st_size for p in DATA.glob("*.json"))
+shutil.rmtree(BASE, ignore_errors=True)
 print(f"AFA {VERSION} ({COMMIT}): {len(hosts)} hosts, Ask identical to the tool on {asked:,} questions, data {total // 1024} KB, page {len(html) // 1024} KB")

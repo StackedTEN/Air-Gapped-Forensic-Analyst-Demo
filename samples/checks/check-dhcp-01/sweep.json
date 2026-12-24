@@ -1,0 +1,90 @@
+{
+ "host": {
+  "computer": "DHCP-01",
+  "domain": "corp.example",
+  "ips": [
+   "192.0.2.62"
+  ]
+ },
+ "days": 7,
+ "finished_at": "2026-05-02T12:40:00Z",
+ "indicators": [
+  {
+   "value": "203.0.113.45",
+   "type": "ipv4"
+  },
+  {
+   "value": "203.0.113.77",
+   "type": "ipv4"
+  },
+  {
+   "value": "svc_backup2",
+   "type": "account"
+  },
+  {
+   "value": "cdn.example-update.test",
+   "type": "domain"
+  }
+ ],
+ "hits": [],
+ "hit_counts": [],
+ "own_logons_set_aside": 1,
+ "sources": [
+  {
+   "source": "running processes",
+   "location": "",
+   "state": "read",
+   "count": 74,
+   "detail": "",
+   "back_to": ""
+  },
+  {
+   "source": "network connections",
+   "location": "",
+   "state": "read",
+   "count": 41,
+   "detail": "",
+   "back_to": ""
+  },
+  {
+   "source": "DNS cache",
+   "location": "",
+   "state": "read",
+   "count": 60,
+   "detail": "",
+   "back_to": ""
+  },
+  {
+   "source": "services",
+   "location": "",
+   "state": "read",
+   "count": 212,
+   "detail": "",
+   "back_to": ""
+  },
+  {
+   "source": "scheduled tasks",
+   "location": "",
+   "state": "read",
+   "count": 131,
+   "detail": "",
+   "back_to": ""
+  },
+  {
+   "source": "Security 4624",
+   "location": "",
+   "state": "read",
+   "count": 1800,
+   "detail": "",
+   "back_to": ""
+  },
+  {
+   "source": "System 7045",
+   "location": "",
+   "state": "read",
+   "count": 3,
+   "detail": "",
+   "back_to": ""
+  }
+ ]
+}

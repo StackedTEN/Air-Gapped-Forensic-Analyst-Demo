@@ -1,0 +1,1 @@
+{"kits":[],"home":"C:\\Cases\\IR-2026-045-collections","days":30,"asked":true,"limits":{"days":[1,365,7],"file_scan_seconds":[0,86400,120],"journal_seconds":[0,86400,120],"live_memory_seconds":[30,86400,120],"process_memory_seconds":[60,86400,300],"max_events":[100,1000000,2000],"host_timeout_seconds":[0,604800,0]},"person":"Demo analyst"}

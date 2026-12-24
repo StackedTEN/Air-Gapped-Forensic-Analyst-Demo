@@ -1,0 +1,11 @@
+{
+ "kind": "light check",
+ "target": "app-03.corp.example",
+ "collected_at": "2026-05-02T12:40:00Z",
+ "files": [
+  {
+   "name": "sweep.json",
+   "sha256": "DC4E04582236135C42483CDFF44F8E760853DA086E2CA26E8BDFEE6166F1709A"
+  }
+ ]
+}

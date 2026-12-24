@@ -1,0 +1,11 @@
+{
+ "kind": "light check",
+ "target": "mail-01.corp.example",
+ "collected_at": "2026-05-02T12:40:00Z",
+ "files": [
+  {
+   "name": "sweep.json",
+   "sha256": "1C6DC8BC5B56A834086CB62A9528335CA2AC3326C2B4E7BB027357B530382B57"
+  }
+ ]
+}

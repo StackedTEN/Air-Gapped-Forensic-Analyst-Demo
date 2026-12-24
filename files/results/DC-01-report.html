@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investigation — DC-01</title>
+<style>
+  :root { --ink:#f7f2e8; --ink2:#efe7d7; --line:#dccfb9; --paper:#2a2016; --muted:#65574a;
+    --faint:#7d6e5a; --ember:#b4441d; --gold:#8a6110; --teal:#1d7466; --text-soft:#3b3025; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(900px 500px at 82% -10%, rgba(29,116,102,.08), transparent 60%), var(--ink);
+    color:var(--paper); font-family:"Spline Sans",system-ui,sans-serif; line-height:1.55; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:920px; margin:0 auto; padding:46px 24px 80px; }
+  .kicker { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:12px; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--ember); margin:0 0 10px; }
+  h1 { font-family:"Fraunces",Georgia,serif; font-weight:600; font-size:clamp(28px,5vw,44px);
+    line-height:1.04; margin:0 0 8px; letter-spacing:-.01em; }
+  .sub { color:var(--muted); max-width:62ch; margin:0 0 22px; }
+  .meta { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:36px; }
+  .badge { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11px; letter-spacing:.06em;
+    padding:6px 12px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+  .badge.ok { color:var(--teal); border-color:rgba(29,116,102,.4); background:rgba(29,116,102,.07); }
+  .badge.warn { color:var(--ember); border-color:rgba(180,68,29,.4); background:rgba(180,68,29,.07); }
+  .qa { border:1px solid var(--line); border-radius:14px; padding:22px 24px; margin-bottom:16px;
+    background:linear-gradient(180deg,var(--ink2),transparent); }
+  .q { font-family:"Fraunces",Georgia,serif; font-size:19px; font-weight:500; margin-bottom:12px; }
+  .a { color:#3b3025; margin-bottom:16px; overflow-wrap:anywhere; }
+  .prov-label { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:10px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--faint); margin-bottom:10px; }
+  .grounded { color:var(--teal); } .ungrounded { color:var(--ember); }
+  .prov { display:flex; flex-direction:column; gap:6px; }
+  .tc { display:grid; grid-template-columns:160px 1fr auto; gap:12px; align-items:baseline;
+    font-family:"JetBrains Mono",ui-monospace,monospace; font-size:12px; padding:8px 12px; background:var(--ink);
+    border:1px solid var(--line); border-left:3px solid var(--gold); border-radius:8px; }
+  .tn { color:var(--gold); } .ta { color:var(--muted); word-break:break-word; }
+  .tr { color:var(--teal); white-space:nowrap; }
+  @media (max-width:640px) { .tc { grid-template-columns:1fr; } .tr { white-space:normal; } }
+  .rc-wrap { margin-bottom:30px; }
+  .rc-callout { border:1px solid rgba(180,68,29,.35); background:rgba(180,68,29,.08);
+    border-radius:14px; padding:18px 22px; margin-bottom:22px; }
+  .rc-label { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--ember); font-weight:700; }
+  .rc-conf { float:right; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:10px; padding:2px 9px;
+    border-radius:20px; text-transform:uppercase; letter-spacing:.06em; }
+  .rc-high { background:rgba(180,68,29,.13); color:#8c3313; }
+  .rc-medium { background:rgba(138,97,16,.14); color:#6b4b0b; }
+  .rc-low { background:rgba(90,90,90,.12); color:#454545; }
+  .rc-text { font-family:"Fraunces",Georgia,serif; font-size:19px; line-height:1.45; margin:10px 0 0; color:#1f170f; }
+  .rc-h { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--muted); margin:0 0 14px; }
+  .chain { margin-bottom:24px; }
+  .step { display:flex; gap:14px; align-items:flex-start; padding-bottom:14px; position:relative; }
+  .step:not(:last-child)::before { content:""; position:absolute; left:13px; top:28px; bottom:0;
+    width:2px; background:var(--line); }
+  .step-dot { flex:0 0 28px; height:28px; border-radius:50%; background:var(--ember); color:#fff8ef;
+    font-family:"JetBrains Mono",ui-monospace,monospace; font-weight:700; font-size:13px; display:flex;
+    align-items:center; justify-content:center; z-index:1; }
+  .step-head { font-family:"Fraunces",Georgia,serif; font-size:17px; color:#1f170f; }
+  .step-ts { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11px; color:var(--faint); margin-left:10px; }
+  .chips { margin-top:6px; }
+  .chip { display:inline-block; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:10.5px;
+    color:var(--ember); border:1px solid rgba(180,68,29,.3); border-radius:6px; padding:2px 7px; margin:3px 5px 0 0; }
+  .rc-cols { display:flex; flex-wrap:wrap; gap:22px; }
+  .rc-col { flex:1 1 300px; }
+  .rc-col h4 { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--muted); margin:0 0 10px; }
+  .ioc-row { display:flex; gap:10px; padding:6px 0; border-bottom:1px solid var(--line); font-size:12.5px; }
+  .ioc-k { flex:0 0 70px; color:var(--ember); font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11px; }
+  .ioc-v { color:#3b3025; word-break:break-word; }
+  .rc-list { margin:0; padding-left:18px; color:#3b3025; font-size:12.5px; line-height:1.6; }
+  .brief-wrap { border:1px solid var(--line); border-left:3px solid var(--ember); border-radius:14px;
+    padding:20px 24px; margin-bottom:30px; background:linear-gradient(180deg,var(--ink2),transparent); }
+  .brief-wrap h2 { font-family:"Fraunces",Georgia,serif; font-weight:500; font-size:22px; margin:0 0 4px; }
+  .brief-tag { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:10px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--faint); }
+  pre.brief { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:12.5px; line-height:1.6; color:#3b3025;
+    white-space:pre-wrap; word-break:break-word; margin:12px 0 0; }
+  .attack-wrap { margin-bottom:32px; }
+  .attack-head { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:14px; }
+  .attack-head h2 { font-family:"Fraunces",Georgia,serif; font-weight:500; font-size:22px; margin:0; }
+  .attack-meta { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11px; color:var(--faint); }
+  .matrix { display:flex; flex-wrap:wrap; gap:10px; }
+  .tcol { flex:1 1 140px; min-width:140px; }
+  .tcol h4 { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:10px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--muted); margin:0 0 8px; padding-bottom:8px;
+    border-bottom:1px solid var(--line); }
+  .cell { background:rgba(180,68,29,.08); border:1px solid rgba(180,68,29,.28); border-radius:8px;
+    padding:9px 11px; margin-bottom:8px; }
+  .cell .tid { display:block; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:12px; font-weight:600;
+    color:var(--ember); }
+  .cell .tname { display:block; font-size:11px; color:#3b3025; margin-top:3px; line-height:1.3; }
+  .cell .cnt { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:10px; color:var(--faint); }
+  footer { margin-top:44px; color:var(--faint); font-size:12px; font-family:"JetBrains Mono",ui-monospace,monospace; }
+</style></head>
+<body><div class="wrap">
+  <p class="kicker">Judgment in the loop · local LLM</p>
+  <h1>Investigation — DC-01</h1>
+  <p class="sub">An AI analyst answered each question by calling deterministic forensic tools.
+  Every claim is traceable to a tool result below — the model orchestrates, the evidence decides.</p>
+  <div class="meta">
+    <span class="badge ok">air-gapped · no egress</span>
+    <span class="badge">provider · offline-planner</span>
+    <span class="badge">20 events · 1 registry rows</span>
+  </div>
+  <section class="rc-wrap"><div class="rc-callout"><span class="rc-label">Root cause</span><span class="rc-conf rc-high">high confidence</span><p class="rc-text">Most likely root cause: PowerShell remoting (WinRM) from another host (lateral movement). The earliest malicious activity was svchost.exe at 2026-05-02T09:51:00Z, launched by wsmprovhost.exe.</p></div><h3 class="rc-h">Attack chain · in order of first activity</h3><div class="chain"><div class="step"><div class="step-dot">1</div><div class="step-body"><div class="step-head">Credential access<span class="step-ts">2026-05-02T09:22:04Z</span></div><div class="chips"><span class=chip>T1003.006</span><span class=chip>T1558.003</span></div></div></div><div class="step"><div class="step-dot">2</div><div class="step-body"><div class="step-head">Code execution<span class="step-ts">2026-05-02T09:51:00Z</span></div><div class="chips"><span class=chip>T1204.002</span></div></div></div><div class="step"><div class="step-dot">3</div><div class="step-body"><div class="step-head">Defense evasion<span class="step-ts">2026-05-02T09:51:00Z</span></div><div class="chips"><span class=chip>T1036.005</span></div></div></div><div class="step"><div class="step-dot">4</div><div class="step-body"><div class="step-head">Persistence established<span class="step-ts">2026-05-02T09:55:00Z</span></div><div class="chips"><span class=chip>T1547.001</span><span class=chip>T1136.001</span><span class=chip>T1546.003</span><span class=chip>T1098.007</span></div></div></div><div class="step"><div class="step-dot">5</div><div class="step-body"><div class="step-head">Command-and-control<span class="step-ts">no time recorded</span></div><div class="chips"><span class=chip>T1071.001</span></div></div></div></div><div class="rc-cols"><div class="rc-col"><h4>Indicators to pivot on</h4><div class="iocs"><div class="ioc-row"><span class="ioc-k">C2</span><span class="ioc-v">203.0.113.45:443</span></div><div class="ioc-row"><span class="ioc-k">Hashes</span><span class="ioc-v">A94A8FE5CCB19BA61C4C0873D391E987982FBBD3</span></div><div class="ioc-row"><span class="ioc-k">Files</span><span class="ioc-v">C:\Users\Public\svchost.exe</span></div><div class="ioc-row"><span class="ioc-k">Accounts</span><span class="ioc-v">svc_backup2</span></div></div></div><div class="rc-col"><h4>What's missing &amp; next steps</h4><ul class="rc-list"><li>C2 was observed as a live socket; pull proxy/DNS/firewall logs to scope the connection&#x27;s duration and any data transferred.</li><li>No file-system timeline ($MFT) was collected; the dropper&#x27;s first-write time is unconfirmed — re-run with -Profile full to capture it.</li><li>Not covered: amcache (C:\Windows\appcompat\Programs\Amcache.hve): access was refused - Access to the path is denied. Nothing found there is not a clean result.</li><li>No browser history was collected; if delivery was web-based, the download URL and referrer are unconfirmed.</li><li>WMI event-subscription persistence (T1546.003) was found; enumerate the whole root\subscription namespace fleet-wide — it commonly survives reimaging of user data.</li><li>Hunt the fleet for any other host communicating with 203.0.113.45.</li><li>Acquire and analyze the binary at C:\Users\Public\svchost.exe (hash, sandbox detonation, YARA).</li><li>Audit logon history and group membership for account &#x27;svc_backup2&#x27; domain-wide.</li><li>Remove the malicious WMI subscription (Remove-WmiObject on the filter, consumer, and binding) and sweep the fleet for the same consumer name.</li><li>Submit collected hashes to threat intel and block at EDR.</li></ul></div></div></section>
+  
+  <section class="attack-wrap"><div class="attack-head"><h2>MITRE ATT&amp;CK</h2><span class="attack-meta">9 techniques · 6 tactics — every cell traceable to evidence</span></div><div class="matrix"><div class="tcol"><h4>Execution</h4><div class="cell"><span class="tid">T1204.002</span><span class="tname">Malicious File</span><span class="cnt">2&times;</span></div></div><div class="tcol"><h4>Persistence</h4><div class="cell"><span class="tid">T1547.001</span><span class="tname">Registry Run Keys</span><span class="cnt">1&times;</span></div><div class="cell"><span class="tid">T1136.001</span><span class="tname">Local Account</span><span class="cnt">1&times;</span></div><div class="cell"><span class="tid">T1546.003</span><span class="tname">WMI Event Subscription</span><span class="cnt">1&times;</span></div><div class="cell"><span class="tid">T1098.007</span><span class="tname">Additional Local or Domain Groups</span><span class="cnt">1&times;</span></div></div><div class="tcol"><h4>Privilege Escalation</h4><div class="cell"><span class="tid">T1547.001</span><span class="tname">Registry Run Keys</span><span class="cnt">1&times;</span></div><div class="cell"><span class="tid">T1546.003</span><span class="tname">WMI Event Subscription</span><span class="cnt">1&times;</span></div><div class="cell"><span class="tid">T1098.007</span><span class="tname">Additional Local or Domain Groups</span><span class="cnt">1&times;</span></div></div><div class="tcol"><h4>Defense Evasion</h4><div class="cell"><span class="tid">T1036.005</span><span class="tname">Match Legitimate Name or Location</span><span class="cnt">2&times;</span></div></div><div class="tcol"><h4>Credential Access</h4><div class="cell"><span class="tid">T1003.006</span><span class="tname">DCSync</span><span class="cnt">1&times;</span></div><div class="cell"><span class="tid">T1558.003</span><span class="tname">Kerberoasting</span><span class="cnt">5&times;</span></div></div><div class="tcol"><h4>Command and Control</h4><div class="cell"><span class="tid">T1071.001</span><span class="tname">Web Protocols</span><span class="cnt">1&times;</span></div></div></div></section>
+  
+  <section class="attack-wrap"><div class="attack-head"><h2>Was LSASS dumped?</h2><span class="attack-meta">not visible</span></div><p class="sub"><b>Nothing that was collected shows LSASS being dumped or opened by an unusual program. That is not proof that it was not.</b></p><p class="sub">What was missing here: Sysmon did not run here, or its log was not collected. Its event 10 names every program that opens LSASS. &#x27;Audit Kernel Object&#x27; was off at collection, so Windows wrote no 4663 for LSASS. Defender&#x27;s rule against credential theft from LSASS was not on, so it wrote no 1121 or 1122.</p><p class="sub">How LSASS was protected, which says what was possible: LSASS is set to run as a protected process (RunAsPPL = 1), and no record of such a start was collected. Credential Guard was not running.</p><p class="sub">What this cannot show: A right to read LSASS is the ability to. No log records that its memory was copied. A dump that was kept in memory only or sent straight out leaves no file. On a host that did not log who opens LSASS, it cannot be shown afterwards. A dump whose first bytes were changed, or that was packed into an archive, is not recognized as one. Files under 1 MiB are opened only when their name says dump, and most subfolders of the Windows folder are not searched. Only the right to read is counted. With the right to copy handles (0x40) or to start a child process (0x80) LSASS can be read by a detour, and such opens are not listed here. Audit and rule settings are those at collection. They may have been different before. When someone logged off is not collected, so an account listed at risk may have left before.</p></section><section class="attack-wrap"><div class="attack-head"><h2>File system journal</h2><span class="attack-meta">what happened to files, by Windows' own record</span></div><p class="sub">Read from the host itself by AFA&#x27;s collector (raw/UsnJrnl_C.bin). The change journal covers C: 2026-04-29T00:12:00.1234567Z to 2026-05-02T10:12:04.1234567Z (56 records). What happened before that is not known from it. What this cannot show: The journal keeps only its newest records, so what came before its first one is unknown. It records that a name changed or a file was deleted, never by which program or account. A folder has the name it had when the change happened, as far as the journal reaches, and otherwise the one it had at collection. The records that deleted files leave in $MFT are not read, only what the journal says of them. Only the files listed here are searched for indicators. The names of ordinary files are counted and not kept. SHA-256 727D0010010EF5ED7BE6A85701382CC100556AEDC1B4B2098D2B809B57E3BD5D.</p><div class="prov"></div></section><section class="attack-wrap"><div class="attack-head"><h2>Hunting without an indicator</h2><span class="attack-meta">0 lead(s) against its own history; none changes a conclusion</span></div><div class="prov"></div><p class="sub"> This host did not record enough to judge its timing, its transfers or its commands, so none of them is called unusual. That is not a clean result. DC-01: neither Sysmon nor SRUM&#x27;s network table is there, so nothing is said about when or how much its programs send. That is a gap, not a clean result. No other host was compared, so this shows only what is unusual for this host itself. DC-01: only 2 commands were recorded, too few to say that one of them is unusual (it takes 100).</p><p class="sub">What each host could show: DC-01: no connections with their time (Sysmon did not run or was not collected); no bytes per hour (SRUM keeps no network table here); 2 commands; logons complete only back to 2026-05-02T06:10:00Z.</p><p class="sub">What this cannot show: What stands out is not what is bad. Updaters, monitoring and backup keep to a schedule and move a lot of data. An attacker who acts like everyone else, on every host, does not stand out here. A steady rhythm does not show when the program goes through a proxy inside the network, waits at very uneven times, or checked in fewer than 12 times. Sysmon and the event logs keep the newest records. On a busy host they can cover only the last hours. SRUM counts bytes per hour and program on any network, inside or outside, and names no destination.</p></section>
+  
+      <section class="qa">
+        <div class="q">How did the attacker establish persistence on this host?</div>
+        <div class="a">Persistence: 1 suspicious autorun(s) of 1 total. Notable: Updater -&gt; C:\Users\Public\svchost.exe.</div>
+        <div class="prov-label">provenance · 1 tool call(s) · <span class="grounded">grounded</span></div>
+        <div class="prov"><div class="tc"><span class="tn">list_autoruns</span><span class="ta">—</span><span class="tr">1 result(s), 1 suspicious</span></div></div>
+      </section>
+      <section class="qa">
+        <div class="q">What suspicious processes were executed?</div>
+        <div class="a">Matching events (2): 2026-05-02T09:50:01Z wsmprovhost.exe C:\Windows\system32\wsmprovhost.exe -Embedding [WinRM plugin host started]; 2026-05-02T09:51:00Z svchost.exe C:\Users\Public\svchost.exe [dropper executed].</div>
+        <div class="prov-label">provenance · 1 tool call(s) · <span class="grounded">grounded</span></div>
+        <div class="prov"><div class="tc"><span class="tn">search_events</span><span class="ta">event_id=4688</span><span class="tr">2 result(s)</span></div></div>
+      </section>
+      <section class="qa">
+        <div class="q">Was any external/removable storage device connected?</div>
+        <div class="a">Removable storage: no USBSTOR records found.</div>
+        <div class="prov-label">provenance · 1 tool call(s) · <span class="grounded">grounded</span></div>
+        <div class="prov"><div class="tc"><span class="tn">usb_history</span><span class="ta">—</span><span class="tr">0 result(s)</span></div></div>
+      </section>
+      <section class="qa">
+        <div class="q">Is there evidence of command-and-control network activity?</div>
+        <div class="a">External network connections (2): svchost.exe -&gt; 203.0.113.45:443 (Established); System -&gt; 192.0.2.12:50211 (Established).</div>
+        <div class="prov-label">provenance · 1 tool call(s) · <span class="grounded">grounded</span></div>
+        <div class="prov"><div class="tc"><span class="tn">network_connections</span><span class="ta">external_only=True</span><span class="tr">2 result(s)</span></div></div>
+      </section>
+      <section class="qa">
+        <div class="q">Did the attacker take steps to cover their tracks?</div>
+        <div class="a">Anti-forensics: no track-covering activity found.</div>
+        <div class="prov-label">provenance · 1 tool call(s) · <span class="grounded">grounded</span></div>
+        <div class="prov"><div class="tc"><span class="tn">detect_antiforensics</span><span class="ta">—</span><span class="tr">0 result(s)</span></div></div>
+      </section>
+      <section class="qa">
+        <div class="q">Build a timeline of the compromise.</div>
+        <div class="a">Timeline (20 events): 06:00 evt4624 -&gt; 08:02 evt4769 -&gt; 08:03 evt4769 -&gt; 08:04 evt4769 -&gt; 08:05 evt4769 -&gt; 09:22 evt4769 -&gt; 09:22 evt4769 -&gt; 09:22 evt4769 -&gt; 09:22 evt4769 -&gt; 09:22 evt4769 -&gt; 09:22 evt4769 -&gt; 09:48 evt4768 -&gt; 09:48 evt4769 -&gt; 09:49 evt4769 -&gt; 09:50 evt4624 -&gt; 09:50 wsmprovhost.exe -&gt; 09:51 svchost.exe -&gt; 09:55 evt4720 -&gt; 09:56 evt4728 -&gt; 09:57 evt4662.</div>
+        <div class="prov-label">provenance · 1 tool call(s) · <span class="grounded">grounded</span></div>
+        <div class="prov"><div class="tc"><span class="tn">timeline</span><span class="ta">—</span><span class="tr">20 result(s)</span></div></div>
+      </section>
+      <section class="qa">
+        <div class="q">Map this incident to MITRE ATT&amp;CK.</div>
+        <div class="a">Mapped 9 ATT&amp;CK technique(s) across 6 tactic(s): T1547.001 Boot or Logon Autostart: Registry Run Keys (Persistence/Privilege Escalation); T1136.001 Create Account: Local Account (Persistence); T1036.005 Masquerading: Match Legitimate Name or Location (Defense Evasion); T1071.001 Application Layer Protocol: Web Protocols (Command and Control); T1546.003 Event Triggered Execution: WMI Event Subscription (Persistence/Privilege Escalation); T1204.002 User Execution: Malicious File (Execution); T1098.007 Account Manipulation: Additional Local or Domain Groups (Persistence/Privilege Escalation); T1003.006 OS Credential Dumping: DCSync (Credential Access); T1558.003 Steal or Forge Kerberos Tickets: Kerberoasting (Credential Access).</div>
+        <div class="prov-label">provenance · 1 tool call(s) · <span class="grounded">grounded</span></div>
+        <div class="prov"><div class="tc"><span class="tn">map_attack</span><span class="ta">—</span><span class="tr">technique_count=9, tactics_covered=6</span></div></div>
+      </section>
+  <section class="attack-wrap"><div class="attack-head"><h2>Evidence sources and method</h2><span class="attack-meta">what was collected, how, and where every cited record sits</span></div><div class="prov"><div class="tc"><span class="tn">Collector</span><span class="tr">Invoke-AfaCollect.ps1 2.17.0</span></div><div class="tc"><span class="tn">Case / operator</span><span class="tr">IR-2026-045 · T.Nelson</span></div><div class="tc"><span class="tn">Collected</span><span class="tr">winrm from OPS-WS-04 as OPS\ir-collector, 2026-05-02T10:29:00Z to 2026-05-02T10:31:00Z</span></div><div class="tc"><span class="tn">Settings</span><span class="tr">profile quick, days 7, max events 2000, raw logs True, live memory seconds 0, process memory seconds 0, throttle limit 16</span></div><div class="tc"><span class="tn">Raw event logs</span><span class="tr">synthetic sample (examples/make_sample_case.py): no raw .evtx files; records are cited by their number in each host&#x27;s own log</span></div><div class="tc"><span class="tn">raw/UsnJrnl_C.bin</span><span class="ta">C:</span><span class="tr">SHA-256 727D0010010EF5ED7BE6A85701382CC100556AEDC1B4B2098D2B809B57E3BD5D · volume query · synthetic (examples/synthetic_files.py)</span></div><div class="tc"><span class="tn">raw/Folders_C.bin</span><span class="ta">C: folder names</span><span class="tr">SHA-256 6C3D5A0EBC895F6AE8F397BE733B41E51F6D69507272F1E1671942E6547554B8 · volume query · synthetic (examples/synthetic_files.py)</span></div></div><p class="sub">Sources that were not read in full. Finding nothing in one of them is not a clean result.</p><div class="prov"><div class="tc"><span class="tn">amcache: denied</span><span class="ta">C:\Windows\appcompat\Programs\Amcache.hve</span><span class="tr">Access to the path is denied.</span></div></div><p class="sub">Each finding cites its record as <code>file #record</code>. To see one again, from the package folder: <code>Get-WinEvent -Path '.\evtx\Security.evtx' -FilterXPath '*[System[EventRecordID=N]]'</code>. Without a raw log, the record number names the row in the host's live log until that log wraps past it.</p></section>
+  <footer>generated 2026-05-02 15:41 UTC &nbsp;·&nbsp; air-gapped-forensic-analyst</footer>
+</div></body></html>

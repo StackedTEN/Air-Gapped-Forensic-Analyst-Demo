@@ -3,7 +3,7 @@
 invented and addresses are documentation space. They agree with the case: the intrusion begins with a download on WEB-01,
 not at the VPN, and the server that is used against the virtual machines is DB-02, after it was taken over.
 """
-import csv, io, json, shutil, sys, tarfile
+import csv, hashlib, io, json, shutil, sys, tarfile
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent / "samples"
@@ -51,9 +51,29 @@ def vcenter():
     w.writerows({**dict.fromkeys(cols, ""), "UserName": "VSPHERE.LOCAL\\Administrator", "Key": 4100 + n, **r} for n, r in enumerate(rows))
     return log, out.getvalue()
 
+def light_checks(out):
+    """What a sweep of twelve machines brought back: one has traces of the intruder, two did not answer."""
+    end = D + "12:40:00Z"
+    iocs = [{"value": v, "type": t} for v, t in (("203.0.113.45", "ipv4"), ("203.0.113.77", "ipv4"), ("svc_backup2", "account"), ("cdn.example-update.test", "domain"))]
+    hosts = [f"{n}.corp.example" for n in ("app-02", "app-03", "dhcp-01", "file-01", "fs-03", "hr-01", "mail-01", "print-01", "sql-04", "web-02")]
+    lost = [{"target": "old-erp.corp.example", "reason": "WinRM did not answer"}, {"target": "lab-07.corp.example", "reason": "Access is denied"}]
+    for n, target in enumerate(hosts):
+        name = target.split(".")[0].upper()
+        rows = [("running processes", 74), ("network connections", 41), ("DNS cache", 60), ("services", 212), ("scheduled tasks", 131), ("Security 4624", 1800), ("System 7045", 3)]
+        hits = [{"value": "svc_backup2", "type": "account", "source": "Security 4624", "matched": "user", "ts": D + "10:02:11Z", "record_id": "90311", "row": {"user": "CORP\\svc_backup2", "logon_type": "3", "src_ip": "192.0.2.13"}},
+                {"value": "203.0.113.45", "type": "ipv4", "source": "network connections", "matched": "remote", "ts": "", "record_id": "", "row": {"process": "svchost.exe", "remote": "203.0.113.45:443", "state": "Established"}}] if name == "FS-03" else []
+        data = json.dumps({"host": {"computer": name, "domain": "corp.example", "ips": [f"192.0.2.{60 + n}"]}, "days": 7, "finished_at": end, "indicators": iocs, "hits": hits, "hit_counts": [{"source": h["source"], "value": h["value"], "count": 1} for h in hits],
+                           "own_logons_set_aside": 1, "sources": [{"source": s, "location": "", "state": "read", "count": c, "detail": "", "back_to": ""} for s, c in rows]}, indent=1).encode()
+        d = out / f"check-{name.lower()}"
+        d.mkdir(parents=True)
+        (d / "sweep.json").write_bytes(data)
+        (d / "manifest.json").write_text(json.dumps({"kind": "light check", "target": target, "collected_at": end, "files": [{"name": "sweep.json", "sha256": hashlib.sha256(data).hexdigest().upper()}]}, indent=1))
+    (out / "sweep-summary-1.json").write_text(json.dumps({"started_at": D + "12:31:00Z", "finished_at": end, "asked": hosts + [x["target"] for x in lost], "not_reached": lost}, indent=1))
+
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     (OUT / "vcenter/vc-01").mkdir(parents=True); (OUT / "vpn").mkdir(); (OUT / "linux").mkdir()
+    light_checks(OUT / "checks")
     (OUT / "vpn/fw-01.log").write_text(vpn(), encoding="utf-8")
     with tarfile.open(OUT / "linux/uac-app-01-linux-20260502120000.tar", "w") as t:
         for n, text in linux().items():

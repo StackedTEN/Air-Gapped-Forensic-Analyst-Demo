@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Frequency stacking · case IR-2026-045</title><style>
+  :root { --ink:#f7f2e8; --ink2:#efe7d7; --line:#dccfb9; --paper:#2a2016; --muted:#65574a;
+    --faint:#7d6e5a; --ember:#b4441d; --gold:#8a6110; --teal:#1d7466; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ink); color:var(--paper);
+    font-family:"Spline Sans",system-ui,sans-serif; line-height:1.5; }
+  .wrap { max-width:1080px; margin:0 auto; padding:40px 28px 80px; }
+  .eyebrow { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:12px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--ember); margin:0 0 8px; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 22px; }
+  .pill { display:inline-block; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:12px;
+    padding:4px 10px; border-radius:999px; border:1px solid var(--line); margin:0 6px 6px 0; }
+  .pill.hit { color:var(--ember); border-color:rgba(180,68,29,.4); background:rgba(180,68,29,.07); }
+  .pill.clean { color:var(--teal); border-color:rgba(29,116,102,.35); background:rgba(29,116,102,.06); }
+  table { width:100%; border-collapse:collapse; margin-top:10px; }
+  th { text-align:left; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11px;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--faint); padding:8px 10px;
+    border-bottom:1px solid var(--line); }
+  td { padding:11px 10px; border-bottom:1px solid var(--line); vertical-align:top; font-size:13.5px; }
+  tr.hit .s { color:var(--ember); font-weight:700; }
+  tr.miss .s { color:var(--teal); }
+  tr.miss td { opacity:.72; }
+  .v { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:12.5px; word-break:break-all; }
+  .t { color:var(--muted); font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11.5px; }
+  .lbl { display:inline-block; margin-left:8px; font-family:"Spline Sans",sans-serif; font-size:11.5px;
+    color:var(--gold); }
+  .prov { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11px; color:var(--text-soft,#3b3025);
+    background:var(--ink2); border:1px solid var(--line); border-left:3px solid var(--gold);
+    border-radius:7px; padding:5px 9px; margin:5px 0 0; word-break:break-word; }
+  .prov .p1 { color:var(--ember); }
+  .origin { font-size:11.5px; color:var(--muted); margin:4px 0 0; padding-left:10px;
+    border-left:2px solid var(--line); }
+  .origin b { color:var(--gold); font-weight:600; }
+  .cor { display:inline-block; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:10.5px;
+    padding:2px 7px; border-radius:999px; margin-top:5px; color:var(--gold);
+    border:1px solid rgba(138,97,16,.4); background:rgba(138,97,16,.07); }
+  h2 { font-size:15px; margin:30px 0 4px; }
+  .corr-note { color:var(--muted); font-size:12.5px; margin:0 0 8px; }
+  .chip { display:inline-block; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11px;
+    padding:3px 8px; border-radius:6px; border:1px solid var(--line); margin:0 5px 5px 0;
+    background:var(--ink2); }
+  footer { margin-top:28px; color:var(--faint); font-size:12px; }
+</style></head><body><div class="wrap"><p class="eyebrow">Air-gapped · DFIR · fleet hunt</p><h1>Frequency stacking · case IR-2026-045</h1><p class="sub">0 rare item(s) across 3 hosts. The fleet is too small to stack: it takes at least 5 hosts of one role with the source read. Nothing is called rare here, and that is not a clean result. service: left out of the count, listing not complete: DB-02 (not collected). driver: left out of the count, listing not complete: DB-02 (not collected), DC-01 (not collected), WEB-01 (not collected). task: left out of the count, listing not complete: DB-02 (not collected), DC-01 (not collected), WEB-01 (not collected).</p><span class="pill">service: 2 different across 1 domain controller (too few), 1 server (too few)</span><span class="pill">driver: 0 different across 0 domain controllers (too few), 0 servers (too few)</span><span class="pill">task: 0 different across 0 domain controllers (too few), 0 servers (too few)</span><span class="pill">autorun: 1 different across 1 domain controller (too few), 2 servers (too few)</span><span class="pill">process: 3 different across 1 domain controller (too few), 2 servers (too few)</span><table><thead><tr><th>Kind</th><th>Item and evidence</th><th>How rare</th><th>Hosts</th><th>What would settle it</th></tr></thead><tbody><tr><td colspan="5">Too few hosts to compare, so nothing is called rare. That is not a clean result.</td></tr></tbody></table><h2>What this cannot show</h2><p class="corr-note">What is on every host, or on most of them, is not listed. An attacker who reached the whole fleet looks ordinary here.</p><p class="corr-note">Items are compared by name and path. A file replaced in place, under its usual name and path, is not seen.</p><p class="corr-note">Services, drivers, tasks, autoruns and processes are what the host reported at collection. Something hidden from Windows, or already gone, is not in them.</p><p class="corr-note">Autoruns are the Run keys of the machine and of the collecting account, not of every user.</p><footer>Every row is as collected, from a package whose files matched its manifest.</footer></div></body></html>

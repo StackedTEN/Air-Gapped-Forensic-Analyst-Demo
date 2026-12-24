@@ -1,0 +1,11 @@
+INCIDENT BRIEF — DB-02    Severity: High
+
+An intrusion across 9 tactics, with persistence, traffic that fits command and control, data leaving, damage. Treat as a confirmed compromise.
+
+Key findings:
+  • PowerShell ran a command that stands out, first at 2026-05-02T09:49:58Z.
+  • Anomalous process lineage: service host svchost.exe spawned interactive powershell.exe.
+  • 1 suspicious persistence mechanism(s) (Run key / service).
+  • Connections to 203.0.113.45 that fit command and control.
+
+ATT&CK: 10 techniques across 9 tactics (T1059.001, T1543.003, T1569.002, T1036.005, T1071.001, T1204.002, T1560.001, T1048, T1486, T1021.002).

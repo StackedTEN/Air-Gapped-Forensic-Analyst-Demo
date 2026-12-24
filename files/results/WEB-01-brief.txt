@@ -1,0 +1,14 @@
+INCIDENT BRIEF — WEB-01    Severity: Critical
+
+An intrusion across 6 tactics, with persistence, traffic that fits command and control and deliberate anti-forensics. Treat as a confirmed compromise.
+
+Key findings:
+  • PowerShell ran a command that stands out, first at 2026-05-02T09:12:00Z.
+  • Obfuscated/fileless execution: 2 command(s) flagged (0 base64-decoded).
+  • 1 suspicious persistence mechanism(s) (Run key / service).
+  • 1 scheduled task(s) created (at least one is telling, see T1053.005).
+  • Local account(s) created: svc_backup.
+  • Connections to 203.0.113.45 that fit command and control.
+  • Anti-forensics: Security audit log cleared.
+
+ATT&CK: 22 techniques across 6 tactics (T1059.001, T1547.001, T1543.003, T1053.005, T1136.001, T1036.005, T1070.001, T1071.001, T1546.003, T1105, T1204.002, T1003.001, T1140, T1027, T1055, T1070.006, T1055.012, T1574.002, T1014, T1071.004, T1006, T1564.004).

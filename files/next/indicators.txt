@@ -1,0 +1,9 @@
+203.0.113.45  # analysis of DB-02: C2 / external address; analysis of DC-01: C2 / external address; analysis of WEB-01: C2 / external address; shared across DB-02, DC-01, WEB-01: shared C2 / address
+203.0.113.77  # analysis of DB-02: C2 / external address
+A94A8FE5CCB19BA61C4C0873D391E987982FBBD3  # analysis of DB-02: suspect file hash; analysis of DC-01: suspect file hash; analysis of WEB-01: suspect file hash; shared across DB-02, DC-01, WEB-01: shared file hash
+C:\Users\Public\svchost.exe  # analysis of DB-02: suspect path; analysis of DC-01: suspect path; analysis of WEB-01: suspect path
+svc_backup2  # analysis of DC-01: account change
+C:\Users\jdoe\Downloads\svchost.exe  # analysis of WEB-01: suspect path
+svc_backup  # analysis of WEB-01: account change; shared across DB-02, DC-01, WEB-01: shared account
+http://cdn.example-update.test/a  # analysis of WEB-01: download cradle
+http://cdn.example-update.test/svchost.exe  # analysis of WEB-01: download cradle

@@ -1,0 +1,10 @@
+INCIDENT BRIEF — DC-01    Severity: High
+
+An intrusion across 6 tactics, with persistence, traffic that fits command and control. Treat as a confirmed compromise.
+
+Key findings:
+  • 1 suspicious persistence mechanism(s) (Run key / service).
+  • Local account(s) created: svc_backup2.
+  • Connections to 203.0.113.45 that fit command and control.
+
+ATT&CK: 9 techniques across 6 tactics (T1547.001, T1136.001, T1036.005, T1071.001, T1546.003, T1204.002, T1098.007, T1003.006, T1558.003).

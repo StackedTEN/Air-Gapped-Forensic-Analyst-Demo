@@ -1,0 +1,13 @@
+﻿type,value,findings,from
+path,C:\Users\Public\svchost.exe,F-1C450147; F-459F43F7; F-C7123576; F-4F3B3A65; F-63F49E64; F-D917E0E1; F-D11235E6; F-3FAE5175; F-0EA9F0BC; F-EEE1B321; F-E5EB2B29; F-D7A6AE11; F-FA0BAE63; F-75C17E6E; F-21A5646A; F-A01911F4; F-685FC214; F-9CBD6ACD; F-BE39014A,analysis of DB-02: suspect path; analysis of DC-01: suspect path; analysis of WEB-01: suspect path
+account,svc_backup2,F-45D0BFBC; F-0D845C26,analysis of DC-01: account change
+path,C:\Users\jdoe\Downloads\svchost.exe,F-1C450147; F-8ABE278D,analysis of WEB-01: suspect path
+account,svc_backup,F-1C450147; F-A1E1F1BD; F-DB7F53F4; F-8876A5AA; F-4361B5B7; F-0D845C26; F-EF3555A4; F-2A39CE6C,"analysis of WEB-01: account change; shared across DB-02, DC-01, WEB-01: shared account"
+path,C:\ProgramData\sync\f.7z,F-5899EACD; F-2A39CE6C,named in F-5899EACD
+path,C:\ProgramData\sync\svcsync.exe,F-2A39CE6C,named in F-2A39CE6C
+path,C:\Users\Public\deploy.ps1,F-B32E13E1,named in F-B32E13E1
+path,C:\Users\Public\PsExec.exe,F-8876A5AA,named in F-8876A5AA
+path,C:\Users\Public\version.dll,F-D134D9C9,named in F-D134D9C9
+path,C:\Windows\Temp\evil.sys,F-13352314,named in F-13352314
+path,C:\Windows\Temp\f.exe,F-577E6373,named in F-577E6373
+path,D:\Shares\dept-000\HOW_TO_RESTORE_FILES.txt [Collection-DB-02.zip,F-DD431E11,named in F-DD431E11

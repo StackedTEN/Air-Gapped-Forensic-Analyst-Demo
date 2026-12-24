@@ -1,0 +1,28 @@
+{
+ "started_at": "2026-05-02T12:31:00Z",
+ "finished_at": "2026-05-02T12:40:00Z",
+ "asked": [
+  "app-02.corp.example",
+  "app-03.corp.example",
+  "dhcp-01.corp.example",
+  "file-01.corp.example",
+  "fs-03.corp.example",
+  "hr-01.corp.example",
+  "mail-01.corp.example",
+  "print-01.corp.example",
+  "sql-04.corp.example",
+  "web-02.corp.example",
+  "old-erp.corp.example",
+  "lab-07.corp.example"
+ ],
+ "not_reached": [
+  {
+   "target": "old-erp.corp.example",
+   "reason": "WinRM did not answer"
+  },
+  {
+   "target": "lab-07.corp.example",
+   "reason": "Access is denied"
+  }
+ ]
+}

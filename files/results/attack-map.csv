@@ -1,0 +1,33 @@
+﻿technique,name,tactics,hosts,records,first seen (UTC)
+T1003.001,OS Credential Dumping: LSASS Memory,Credential Access,WEB-01,1,2026-05-02T09:14:05Z
+T1003.006,OS Credential Dumping: DCSync,Credential Access,DC-01,1,2026-05-02T09:57:30Z
+T1006,Direct Volume Access,Defense Evasion,WEB-01,1,2026-05-02T09:16:30Z
+T1014,Rootkit,Defense Evasion,WEB-01,1,2026-05-02T09:16:00Z
+T1021.002,Remote Services: SMB/Windows Admin Shares,Lateral Movement,DB-02,2,2026-05-02T09:30:00Z
+T1021.006,Remote Services: Windows Remote Management,Lateral Movement,DC-01,1,2026-05-02T09:50:00Z
+T1027,Obfuscated Files or Information,Defense Evasion,WEB-01,2,2026-05-02T09:12:00Z
+T1036.005,Masquerading: Match Legitimate Name or Location,Defense Evasion,DB-02; DC-01; WEB-01,7,2026-05-02T09:12:30Z
+T1048,Exfiltration Over Alternative Protocol,Exfiltration,DB-02,1,2026-05-02T10:01:30Z
+T1053.005,Scheduled Task/Job: Scheduled Task,Execution; Persistence; Privilege Escalation,WEB-01,1,2026-05-02T09:18:00Z
+T1055,Process Injection,Defense Evasion; Privilege Escalation,WEB-01,1,2026-05-02T09:14:00Z
+T1055.012,Process Injection: Process Hollowing,Defense Evasion; Privilege Escalation,WEB-01,1,2026-05-02T09:14:30Z
+T1059.001,Command and Scripting Interpreter: PowerShell,Execution,DB-02; WEB-01,4,2026-05-02T09:12:00Z
+T1070.001,Indicator Removal: Clear Windows Event Logs,Defense Evasion,WEB-01,2,2026-05-02T09:40:00Z
+T1070.006,Indicator Removal: Timestomp,Defense Evasion,WEB-01,1,2026-05-02T09:15:30Z
+T1071.001,Application Layer Protocol: Web Protocols,Command and Control,DB-02; DC-01; WEB-01,4,2026-05-02T09:15:00Z
+T1071.004,Application Layer Protocol: DNS,Command and Control,WEB-01,1,2026-05-02T09:15:02Z
+T1078.002,Valid Accounts: Domain Accounts,Defense Evasion; Persistence; Privilege Escalation; Initial Access,DB-02; DC-01,2,2026-05-02T09:30:00Z
+T1098.007,Account Manipulation: Additional Local or Domain Groups,Persistence; Privilege Escalation,DC-01,1,2026-05-02T09:56:00Z
+T1105,Ingress Tool Transfer,Command and Control,WEB-01,2,2026-05-02T09:10:00Z
+T1136.001,Create Account: Local Account,Persistence,DC-01; WEB-01,2,2026-05-02T09:16:00Z
+T1140,Deobfuscate/Decode Files or Information,Defense Evasion,WEB-01,2,2026-05-02T09:12:00Z
+T1204.002,User Execution: Malicious File,Execution,DB-02; DC-01; WEB-01,6,2026-05-02T09:12:30Z
+T1486,Data Encrypted for Impact,Impact,DB-02,5,2026-05-02T10:20:04.000000Z
+T1543.003,Create or Modify System Process: Windows Service,Persistence; Privilege Escalation,DB-02; WEB-01,3,2026-05-02T09:13:00Z
+T1546.003,Event Triggered Execution: WMI Event Subscription,Persistence; Privilege Escalation,DC-01; WEB-01,2,2026-05-02T09:18:30Z
+T1547.001,Boot or Logon Autostart: Registry Run Keys,Persistence; Privilege Escalation,DC-01; WEB-01,2,
+T1558.003,Steal or Forge Kerberos Tickets: Kerberoasting,Credential Access,DC-01,5,2026-05-02T09:22:04Z
+T1560.001,Archive Collected Data: Archive via Utility,Collection,DB-02,1,2026-05-02T09:53:00Z
+T1564.004,Hide Artifacts: NTFS File Attributes,Defense Evasion,WEB-01,1,2026-05-02T09:17:00Z
+T1569.002,System Services: Service Execution,Execution,DB-02,3,2026-05-02T09:30:00Z
+T1574.002,Hijack Execution Flow: DLL Side-Loading,Persistence; Privilege Escalation; Defense Evasion,WEB-01,1,2026-05-02T09:13:30Z

@@ -6,7 +6,8 @@
 
 1. every page opens on a laptop and on a phone: no script error, not wider than the screen, the way back in view
 2. every page says what the real tool says about the same evidence
-3. Collect memory runs from the press to the result on each host, says at each stage that it is simulated, and asks nothing of any other address
+3. what can be pressed works: a report is written and opens, a review and a request are kept, the packages are hashed, the sweep runs, a press that needs the tool says so
+4. Collect memory runs from the press to the result on each host, says at each stage that it is simulated, can be stopped, takes several hosts, and asks nothing of any other address
 """
 import functools, http.server, re, subprocess, sys, threading, time, urllib.request
 from pathlib import Path
@@ -32,9 +33,14 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
 
-def plain(text):       # the moment of a review and the note under the button are the demo's own
-    text = re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?\+00:00|reviewed[^\n]{0,60}", "T", text)
-    return "\n".join(x for x in text.splitlines() if not x.startswith(("Simulated.", "The collector runs on Windows only")) and x.strip())
+def plain(text):       # what is the demo's own, or this computer's, is no difference
+    text = re.sub(r"/tmp/afa-demo((?:/[\w.\-\[\]]+)*)", lambda m: "C:\\Cases" + m.group(1).replace("/", "\\"), text)
+    text = re.sub(re.escape(str(Path(TOOL_PATH).resolve())) + r"((?:/[\w.\-]+)*)", lambda m: "C:\\AFA" + m.group(1).replace("/", "\\"), text)
+    text = re.sub(r"(\d+ (?:KB|bytes)), [^\n]+", r"\1", text)
+    return "\n".join(x for x in text.splitlines() if not x.startswith("The collector runs on Windows only") and x.strip())
+
+
+OWN = "document.querySelectorAll('.demo-note,.places [data-place]').forEach(e=>e.remove())"
 
 
 def pages(pg, base):
@@ -56,7 +62,8 @@ def read_all(pg, base, names, look=True):
         pg.goto("about:blank")
         pg.goto(f"{base}#{name}")
         pg.wait_for_function("document.querySelector('#main').innerText.trim().length>20")
-        pg.wait_for_timeout(250)
+        pg.wait_for_timeout(350)
+        pg.evaluate(OWN)
         out[name] = pg.inner_text("#main")
         if look:
             fits, home = pg.evaluate("(()=>{const r=document.querySelector('#homebtn').getBoundingClientRect();return [document.documentElement.scrollWidth<=screen.width||document.documentElement.scrollWidth<=innerWidth&&visualViewport.scale>=1,r.top>=0&&r.bottom<=innerHeight]})()")
@@ -85,8 +92,80 @@ try:
         names, hosts = pages(pg, DEMO)
         check("the tool has the same pages", names == pages(b.new_page(**sizes["laptop"]), TOOL)[0])
         ours, theirs = read_all(b.new_page(**sizes["laptop"]), DEMO, names), read_all(b.new_page(**sizes["laptop"]), TOOL, names, look=False)
-        for n in names: check(f"{n}: the same as in the tool", plain(ours[n]) == plain(theirs[n]))
+        for n in names:
+            if n not in ("s_start", "s_runs"):       # what was opened and run on this computer
+                check(f"{n}: the same as in the tool", plain(ours[n]) == plain(theirs[n]))
         read_all(b.new_context(**sizes["phone"]).new_page(), DEMO, names)
+        # ---- what can be pressed ----
+        cx, asked, errors = b.new_context(**sizes["laptop"]), [], []
+        pg = cx.new_page()
+        pg.on("request", lambda r: asked.append(r.url))
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        def at(name):
+            pg.goto("about:blank")
+            pg.goto(f"{DEMO}#{name}")
+            pg.wait_for_function("document.querySelector('#main').innerText.trim().length>20")
+            pg.wait_for_timeout(500)
+        at("s_results")
+        kinds = pg.evaluate("[...document.querySelectorAll('[data-res]')].map(b=>b.dataset.res)")
+        for k in kinds:
+            pg.click(f'[data-res="{k}"]')
+            pg.wait_for_selector(f'[data-said="{k}"] .runbox:has-text("Written"), [data-said="{k}"] [data-yes]', timeout=15000)
+            if pg.query_selector(f'[data-said="{k}"] [data-yes]'):
+                pg.click(f'[data-said="{k}"] [data-yes]')
+                pg.wait_for_selector(f'[data-said="{k}"] .runbox:has-text("Written")', timeout=15000)
+        links = pg.evaluate("[...document.querySelectorAll('#results a')].map(a=>a.href)")
+        missing = [u for u in links if cx.request.get(u).status != 200]
+        check(f"every written file opens {missing[:3]}", len(links) > 40 and not missing and all("/files/" in u for u in links))
+        for name, button, words in (("c_custody", "#ver-go", "Nothing changed since it was collected"), ("c_sweep", "#sw-go", "Indicators"), ("s_add", "#rehash", "Every file is unchanged")):
+            at(name)
+            pg.click(button)
+            pg.wait_for_function("w=>document.querySelector('#main').innerText.includes(w)", arg=words, timeout=15000)
+            check(f"{name}: {words}", True)
+        at("c_findings")
+        before = pg.inner_text("#findings .callout p").split(" still to review")[0].split()[-1]
+        one = pg.locator("details.find:has(.review):has-text('not reviewed')").first
+        fid = one.get_attribute("id")
+        one.locator("summary").click()
+        pg.click(f'#{fid} [data-say-it="dismissed"]')
+        pg.wait_for_selector(f"#{fid} .runbox.bad")          # no reason was given
+        pg.fill(f"#{fid} [data-why]", "Our own test")
+        pg.click(f'#{fid} [data-say-it="dismissed"]')
+        pg.wait_for_function("document.querySelector('#findings').innerText.includes('Set aside after a review')")
+        check("a review is kept and counted", pg.inner_text("#findings .callout p").split(" still to review")[0].split()[-1] == str(int(before) - 1))
+        at("e_requests")
+        pg.fill("#req-what", "The badge reader's log")
+        pg.click("#req-go")
+        pg.wait_for_function("document.querySelector('#requests').innerText.includes(\"The badge reader's log\")")
+        check("a request is added", True)
+        for name, press, box in (("s_start", ".places [data-place]", "#start-pick"), ("s_add", ".places [data-place]", "#add-pick")):
+            at(name)
+            pg.click(press)
+            pg.wait_for_function("b=>document.querySelector(b).innerText.includes('no folder behind a web page')", arg=box)
+            check(f"{name}: says that it needs the tool", True)
+        at("s_start")
+        pg.click("[data-open]")
+        pg.wait_for_url(DEMO + "**", timeout=15000)
+        pg.wait_for_function("document.querySelector('#main').innerText.includes('Case overview')", timeout=15000)
+        check("the sample case opens", True)
+        at("host/WEB-01/memory")                             # several hosts, and Stop
+        pg.click("#cm-box>summary")
+        pg.click("#cm-more>summary")
+        for x in pg.query_selector_all("#co-hosts input"): x.check()
+        pg.click("#cm-go")
+        pg.wait_for_function("document.querySelector('#cm-say').innerText.includes('Collecting from 3 hosts')", timeout=15000)
+        check("several hosts in one run", pg.inner_text("#cm-say").count("not finished yet") == 3)
+        pg.click("[data-stoprun]")
+        pg.wait_for_function("document.querySelector('#cm-say').innerText.includes('Nothing was collected from these 3 hosts')", timeout=15000)
+        check("Stop ends it", pg.inner_text("#cm-say").count("stopped by the operator") >= 3)
+        pg.click("#homebtn")
+        pg.evaluate("show('s_runs')")
+        pg.wait_for_function("document.querySelector('#runs').innerText.includes('Collection from 3 hosts')")
+        check("What runs lists it", True)
+        check(f"no script errors while pressing {errors[:3]}", not errors)
+        check("nothing outside is asked", all(u.startswith((DEMO, "data:", "blob:", "about:")) for u in asked))
+        cx.close()
+
         for size, options in sizes.items():
             for host in hosts:
                 cx, asked = b.new_context(**options), []

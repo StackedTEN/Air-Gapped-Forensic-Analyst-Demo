@@ -1,0 +1,11 @@
+{
+ "kind": "light check",
+ "target": "dhcp-01.corp.example",
+ "collected_at": "2026-05-02T12:40:00Z",
+ "files": [
+  {
+   "name": "sweep.json",
+   "sha256": "8E73096A4112A225EFD5CD2C06E4E9E72559ED2E7886D9C782582AE3F2755A37"
+  }
+ ]
+}

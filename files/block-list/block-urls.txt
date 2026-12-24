@@ -1,0 +1,2 @@
+http://cdn.example-update.test/svchost.exe
+http://cdn.example-update.test/a

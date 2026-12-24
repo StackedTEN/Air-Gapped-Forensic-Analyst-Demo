@@ -1,0 +1,937 @@
+[
+ {
+  "asked": 12,
+  "hit": 1,
+  "clean": 9,
+  "no_answer": 2,
+  "hosts": [
+   {
+    "target": "fs-03.corp.example",
+    "computer": "FS-03",
+    "domain": "corp.example",
+    "ips": [
+     "192.0.2.64"
+    ],
+    "state": "hit",
+    "at": "2026-05-02T12:40:00Z",
+    "checks": 1,
+    "own_logons_set_aside": "1",
+    "hits": [
+     {
+      "value": "203.0.113.45",
+      "type": "ipv4",
+      "source": "network connections",
+      "matched": "remote",
+      "ts": "",
+      "record_id": "",
+      "what": "process: svchost.exe, remote: 203.0.113.45:443, state: Established"
+     },
+     {
+      "value": "svc_backup2",
+      "type": "account",
+      "source": "Security 4624",
+      "matched": "user",
+      "ts": "2026-05-02T10:02:11Z",
+      "record_id": "90311",
+      "what": "user: CORP\\svc_backup2, logon_type: 3, src_ip: 192.0.2.13"
+     }
+    ],
+    "values": [
+     "203.0.113.45",
+     "svc_backup2"
+    ],
+    "accounts_only": false,
+    "read": [
+     "running processes",
+     "network connections",
+     "DNS cache",
+     "services",
+     "scheduled tasks",
+     "Security 4624",
+     "System 7045"
+    ],
+    "sources": [
+     {
+      "source": "running processes",
+      "location": "",
+      "state": "read",
+      "count": "74",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "network connections",
+      "location": "",
+      "state": "read",
+      "count": "41",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "DNS cache",
+      "location": "",
+      "state": "read",
+      "count": "60",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "services",
+      "location": "",
+      "state": "read",
+      "count": "212",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "scheduled tasks",
+      "location": "",
+      "state": "read",
+      "count": "131",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "Security 4624",
+      "location": "",
+      "state": "read",
+      "count": "1800",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "System 7045",
+      "location": "",
+      "state": "read",
+      "count": "3",
+      "detail": "",
+      "back_to": ""
+     }
+    ],
+    "gaps": [],
+    "indicators": [
+     "203.0.113.45",
+     "203.0.113.77",
+     "cdn.example-update.test",
+     "svc_backup2"
+    ]
+   },
+   {
+    "target": "app-02.corp.example",
+    "computer": "APP-02",
+    "domain": "corp.example",
+    "ips": [
+     "192.0.2.60"
+    ],
+    "state": "clean",
+    "at": "2026-05-02T12:40:00Z",
+    "checks": 1,
+    "own_logons_set_aside": "1",
+    "hits": [],
+    "values": [],
+    "accounts_only": false,
+    "read": [
+     "running processes",
+     "network connections",
+     "DNS cache",
+     "services",
+     "scheduled tasks",
+     "Security 4624",
+     "System 7045"
+    ],
+    "sources": [
+     {
+      "source": "running processes",
+      "location": "",
+      "state": "read",
+      "count": "74",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "network connections",
+      "location": "",
+      "state": "read",
+      "count": "41",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "DNS cache",
+      "location": "",
+      "state": "read",
+      "count": "60",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "services",
+      "location": "",
+      "state": "read",
+      "count": "212",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "scheduled tasks",
+      "location": "",
+      "state": "read",
+      "count": "131",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "Security 4624",
+      "location": "",
+      "state": "read",
+      "count": "1800",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "System 7045",
+      "location": "",
+      "state": "read",
+      "count": "3",
+      "detail": "",
+      "back_to": ""
+     }
+    ],
+    "gaps": [],
+    "indicators": [
+     "203.0.113.45",
+     "203.0.113.77",
+     "cdn.example-update.test",
+     "svc_backup2"
+    ]
+   },
+   {
+    "target": "app-03.corp.example",
+    "computer": "APP-03",
+    "domain": "corp.example",
+    "ips": [
+     "192.0.2.61"
+    ],
+    "state": "clean",
+    "at": "2026-05-02T12:40:00Z",
+    "checks": 1,
+    "own_logons_set_aside": "1",
+    "hits": [],
+    "values": [],
+    "accounts_only": false,
+    "read": [
+     "running processes",
+     "network connections",
+     "DNS cache",
+     "services",
+     "scheduled tasks",
+     "Security 4624",
+     "System 7045"
+    ],
+    "sources": [
+     {
+      "source": "running processes",
+      "location": "",
+      "state": "read",
+      "count": "74",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "network connections",
+      "location": "",
+      "state": "read",
+      "count": "41",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "DNS cache",
+      "location": "",
+      "state": "read",
+      "count": "60",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "services",
+      "location": "",
+      "state": "read",
+      "count": "212",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "scheduled tasks",
+      "location": "",
+      "state": "read",
+      "count": "131",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "Security 4624",
+      "location": "",
+      "state": "read",
+      "count": "1800",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "System 7045",
+      "location": "",
+      "state": "read",
+      "count": "3",
+      "detail": "",
+      "back_to": ""
+     }
+    ],
+    "gaps": [],
+    "indicators": [
+     "203.0.113.45",
+     "203.0.113.77",
+     "cdn.example-update.test",
+     "svc_backup2"
+    ]
+   },
+   {
+    "target": "dhcp-01.corp.example",
+    "computer": "DHCP-01",
+    "domain": "corp.example",
+    "ips": [
+     "192.0.2.62"
+    ],
+    "state": "clean",
+    "at": "2026-05-02T12:40:00Z",
+    "checks": 1,
+    "own_logons_set_aside": "1",
+    "hits": [],
+    "values": [],
+    "accounts_only": false,
+    "read": [
+     "running processes",
+     "network connections",
+     "DNS cache",
+     "services",
+     "scheduled tasks",
+     "Security 4624",
+     "System 7045"
+    ],
+    "sources": [
+     {
+      "source": "running processes",
+      "location": "",
+      "state": "read",
+      "count": "74",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "network connections",
+      "location": "",
+      "state": "read",
+      "count": "41",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "DNS cache",
+      "location": "",
+      "state": "read",
+      "count": "60",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "services",
+      "location": "",
+      "state": "read",
+      "count": "212",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "scheduled tasks",
+      "location": "",
+      "state": "read",
+      "count": "131",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "Security 4624",
+      "location": "",
+      "state": "read",
+      "count": "1800",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "System 7045",
+      "location": "",
+      "state": "read",
+      "count": "3",
+      "detail": "",
+      "back_to": ""
+     }
+    ],
+    "gaps": [],
+    "indicators": [
+     "203.0.113.45",
+     "203.0.113.77",
+     "cdn.example-update.test",
+     "svc_backup2"
+    ]
+   },
+   {
+    "target": "file-01.corp.example",
+    "computer": "FILE-01",
+    "domain": "corp.example",
+    "ips": [
+     "192.0.2.63"
+    ],
+    "state": "clean",
+    "at": "2026-05-02T12:40:00Z",
+    "checks": 1,
+    "own_logons_set_aside": "1",
+    "hits": [],
+    "values": [],
+    "accounts_only": false,
+    "read": [
+     "running processes",
+     "network connections",
+     "DNS cache",
+     "services",
+     "scheduled tasks",
+     "Security 4624",
+     "System 7045"
+    ],
+    "sources": [
+     {
+      "source": "running processes",
+      "location": "",
+      "state": "read",
+      "count": "74",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "network connections",
+      "location": "",
+      "state": "read",
+      "count": "41",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "DNS cache",
+      "location": "",
+      "state": "read",
+      "count": "60",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "services",
+      "location": "",
+      "state": "read",
+      "count": "212",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "scheduled tasks",
+      "location": "",
+      "state": "read",
+      "count": "131",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "Security 4624",
+      "location": "",
+      "state": "read",
+      "count": "1800",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "System 7045",
+      "location": "",
+      "state": "read",
+      "count": "3",
+      "detail": "",
+      "back_to": ""
+     }
+    ],
+    "gaps": [],
+    "indicators": [
+     "203.0.113.45",
+     "203.0.113.77",
+     "cdn.example-update.test",
+     "svc_backup2"
+    ]
+   },
+   {
+    "target": "hr-01.corp.example",
+    "computer": "HR-01",
+    "domain": "corp.example",
+    "ips": [
+     "192.0.2.65"
+    ],
+    "state": "clean",
+    "at": "2026-05-02T12:40:00Z",
+    "checks": 1,
+    "own_logons_set_aside": "1",
+    "hits": [],
+    "values": [],
+    "accounts_only": false,
+    "read": [
+     "running processes",
+     "network connections",
+     "DNS cache",
+     "services",
+     "scheduled tasks",
+     "Security 4624",
+     "System 7045"
+    ],
+    "sources": [
+     {
+      "source": "running processes",
+      "location": "",
+      "state": "read",
+      "count": "74",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "network connections",
+      "location": "",
+      "state": "read",
+      "count": "41",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "DNS cache",
+      "location": "",
+      "state": "read",
+      "count": "60",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "services",
+      "location": "",
+      "state": "read",
+      "count": "212",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "scheduled tasks",
+      "location": "",
+      "state": "read",
+      "count": "131",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "Security 4624",
+      "location": "",
+      "state": "read",
+      "count": "1800",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "System 7045",
+      "location": "",
+      "state": "read",
+      "count": "3",
+      "detail": "",
+      "back_to": ""
+     }
+    ],
+    "gaps": [],
+    "indicators": [
+     "203.0.113.45",
+     "203.0.113.77",
+     "cdn.example-update.test",
+     "svc_backup2"
+    ]
+   },
+   {
+    "target": "mail-01.corp.example",
+    "computer": "MAIL-01",
+    "domain": "corp.example",
+    "ips": [
+     "192.0.2.66"
+    ],
+    "state": "clean",
+    "at": "2026-05-02T12:40:00Z",
+    "checks": 1,
+    "own_logons_set_aside": "1",
+    "hits": [],
+    "values": [],
+    "accounts_only": false,
+    "read": [
+     "running processes",
+     "network connections",
+     "DNS cache",
+     "services",
+     "scheduled tasks",
+     "Security 4624",
+     "System 7045"
+    ],
+    "sources": [
+     {
+      "source": "running processes",
+      "location": "",
+      "state": "read",
+      "count": "74",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "network connections",
+      "location": "",
+      "state": "read",
+      "count": "41",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "DNS cache",
+      "location": "",
+      "state": "read",
+      "count": "60",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "services",
+      "location": "",
+      "state": "read",
+      "count": "212",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "scheduled tasks",
+      "location": "",
+      "state": "read",
+      "count": "131",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "Security 4624",
+      "location": "",
+      "state": "read",
+      "count": "1800",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "System 7045",
+      "location": "",
+      "state": "read",
+      "count": "3",
+      "detail": "",
+      "back_to": ""
+     }
+    ],
+    "gaps": [],
+    "indicators": [
+     "203.0.113.45",
+     "203.0.113.77",
+     "cdn.example-update.test",
+     "svc_backup2"
+    ]
+   },
+   {
+    "target": "print-01.corp.example",
+    "computer": "PRINT-01",
+    "domain": "corp.example",
+    "ips": [
+     "192.0.2.67"
+    ],
+    "state": "clean",
+    "at": "2026-05-02T12:40:00Z",
+    "checks": 1,
+    "own_logons_set_aside": "1",
+    "hits": [],
+    "values": [],
+    "accounts_only": false,
+    "read": [
+     "running processes",
+     "network connections",
+     "DNS cache",
+     "services",
+     "scheduled tasks",
+     "Security 4624",
+     "System 7045"
+    ],
+    "sources": [
+     {
+      "source": "running processes",
+      "location": "",
+      "state": "read",
+      "count": "74",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "network connections",
+      "location": "",
+      "state": "read",
+      "count": "41",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "DNS cache",
+      "location": "",
+      "state": "read",
+      "count": "60",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "services",
+      "location": "",
+      "state": "read",
+      "count": "212",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "scheduled tasks",
+      "location": "",
+      "state": "read",
+      "count": "131",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "Security 4624",
+      "location": "",
+      "state": "read",
+      "count": "1800",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "System 7045",
+      "location": "",
+      "state": "read",
+      "count": "3",
+      "detail": "",
+      "back_to": ""
+     }
+    ],
+    "gaps": [],
+    "indicators": [
+     "203.0.113.45",
+     "203.0.113.77",
+     "cdn.example-update.test",
+     "svc_backup2"
+    ]
+   },
+   {
+    "target": "sql-04.corp.example",
+    "computer": "SQL-04",
+    "domain": "corp.example",
+    "ips": [
+     "192.0.2.68"
+    ],
+    "state": "clean",
+    "at": "2026-05-02T12:40:00Z",
+    "checks": 1,
+    "own_logons_set_aside": "1",
+    "hits": [],
+    "values": [],
+    "accounts_only": false,
+    "read": [
+     "running processes",
+     "network connections",
+     "DNS cache",
+     "services",
+     "scheduled tasks",
+     "Security 4624",
+     "System 7045"
+    ],
+    "sources": [
+     {
+      "source": "running processes",
+      "location": "",
+      "state": "read",
+      "count": "74",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "network connections",
+      "location": "",
+      "state": "read",
+      "count": "41",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "DNS cache",
+      "location": "",
+      "state": "read",
+      "count": "60",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "services",
+      "location": "",
+      "state": "read",
+      "count": "212",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "scheduled tasks",
+      "location": "",
+      "state": "read",
+      "count": "131",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "Security 4624",
+      "location": "",
+      "state": "read",
+      "count": "1800",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "System 7045",
+      "location": "",
+      "state": "read",
+      "count": "3",
+      "detail": "",
+      "back_to": ""
+     }
+    ],
+    "gaps": [],
+    "indicators": [
+     "203.0.113.45",
+     "203.0.113.77",
+     "cdn.example-update.test",
+     "svc_backup2"
+    ]
+   },
+   {
+    "target": "web-02.corp.example",
+    "computer": "WEB-02",
+    "domain": "corp.example",
+    "ips": [
+     "192.0.2.69"
+    ],
+    "state": "clean",
+    "at": "2026-05-02T12:40:00Z",
+    "checks": 1,
+    "own_logons_set_aside": "1",
+    "hits": [],
+    "values": [],
+    "accounts_only": false,
+    "read": [
+     "running processes",
+     "network connections",
+     "DNS cache",
+     "services",
+     "scheduled tasks",
+     "Security 4624",
+     "System 7045"
+    ],
+    "sources": [
+     {
+      "source": "running processes",
+      "location": "",
+      "state": "read",
+      "count": "74",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "network connections",
+      "location": "",
+      "state": "read",
+      "count": "41",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "DNS cache",
+      "location": "",
+      "state": "read",
+      "count": "60",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "services",
+      "location": "",
+      "state": "read",
+      "count": "212",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "scheduled tasks",
+      "location": "",
+      "state": "read",
+      "count": "131",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "Security 4624",
+      "location": "",
+      "state": "read",
+      "count": "1800",
+      "detail": "",
+      "back_to": ""
+     },
+     {
+      "source": "System 7045",
+      "location": "",
+      "state": "read",
+      "count": "3",
+      "detail": "",
+      "back_to": ""
+     }
+    ],
+    "gaps": [],
+    "indicators": [
+     "203.0.113.45",
+     "203.0.113.77",
+     "cdn.example-update.test",
+     "svc_backup2"
+    ]
+   }
+  ],
+  "not_reached": [
+   {
+    "target": "lab-07.corp.example",
+    "reason": "Access is denied"
+   },
+   {
+    "target": "old-erp.corp.example",
+    "reason": "WinRM did not answer"
+   }
+  ],
+  "rejected": [],
+  "limits": [
+   "Clean means that none of the indicators was in what this check read on that host. It is not a finding that the host is clean.",
+   "Not reached says nothing about a host. Look at it another way: in the customer's EDR, or by a local collection."
+  ]
+ }
+]
