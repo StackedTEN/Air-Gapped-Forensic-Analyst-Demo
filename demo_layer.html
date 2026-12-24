@@ -43,6 +43,8 @@
   window.fetch=async(u,o)=>{
     const p=typeof u==="string"?u:u.url; if(!p.startsWith("/api/")) return real(u,o);
     const name=p.slice(5);
+    if(name.startsWith("collect")) return new Response(JSON.stringify({token:"",target:"",here:false,finished:[],running:null,
+      why_not:"The button is off in this public demo, because there is no machine behind it. In the tool on Windows, it runs the collector, Windows asks for the account, and the result opens on this page."}),{headers:{"Content-Type":"application/json"}});
     if(name!=="ask") return real("data/"+(name.startsWith("host/")?"host-"+decodeURIComponent(name.slice(5)):name)+".json",o);
     const b=JSON.parse(o.body), saved=await (bank||(bank=real("data/ask.json").then(r=>r.json())));
     return new Response(JSON.stringify(askEngine(b.question||"",b.host||"",saved)),{headers:{"Content-Type":"application/json"}});
