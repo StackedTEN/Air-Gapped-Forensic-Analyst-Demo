@@ -42,6 +42,8 @@ def afa(*args):
     if done.returncode: sys.exit(f"afa {' '.join(map(str, args[:3]))}: {done.stdout[-600:]}{done.stderr[-600:]}")
 ENGAGE = Path(tempfile.mkdtemp()) / "engagement"
 afa("engage", "start", ENGAGE, "--case", "IR-2026-045", "--customer", "Example Corp (synthetic)")
+from afa import engagement
+engagement.answer(ENGAGE, {"exclude": "none"})     # without an answer the tool gives no line to collect with
 afa("engage", "use", ENGAGE, "--packages", "examples/sample-case", "--velociraptor", "examples/sample-velociraptor", "--esxi", "examples/sample-esxi",
     "--vpn", SAMPLES / "vpn", "--linux", SAMPLES / "linux", "--vcenter", SAMPLES / "vcenter/vc-01")
 from afa.casebook import register_of
