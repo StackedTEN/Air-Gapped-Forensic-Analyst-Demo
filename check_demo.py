@@ -105,7 +105,7 @@ try:
         check("the tool has the same pages", names == pages(b.new_page(**sizes["laptop"]), TOOL)[0])
         ours, theirs = read_all(b.new_page(**sizes["laptop"]), DEMO, names), read_all(b.new_page(**sizes["laptop"]), TOOL, names, look=False)
         for n in names:
-            if n not in ("s_start", "s_runs", "s_inv", "s_wide", "s_coll"):       # what was opened and run on this computer, and what only a Windows workstation can start
+            if n not in ("s_start", "s_runs", "s_inv", "s_wide", "s_coll", "s_srv"):       # what was opened and run on this computer, and what only a Windows workstation can start
                 check(f"{n}: the same as in the tool", plain(ours[n]) == plain(theirs[n]))
         read_all(b.new_context(**sizes["phone"]).new_page(), DEMO, names)
         for size, options in sizes.items():                  # the reports, as they open from the page
@@ -167,6 +167,20 @@ try:
         pg.evaluate("document.querySelectorAll('#main details').forEach(d => d.open = true)")
         said = pg.inner_text("#au-run")
         check("s_coll: names what did not come and why", "The collection is done" in said and "fs-03" in said and "lab-99" in said)
+        at("s_srv")
+        pg.click("#au-go")
+        pg.wait_for_selector("#au-say .runbox.bad")
+        check("s_srv: nothing starts without a server", "at least one Linux server" in pg.inner_text("#au-say"))
+        pg.fill("#au-linux", "deploy@app-01")
+        pg.click("#au-go")
+        pg.wait_for_function("document.querySelector('#au-run')&&document.querySelector('#au-run').innerText.includes('This demo asks for nothing')", timeout=15000)
+        check("s_srv: the live page fits", not pg.evaluate(MEASURE, 1440))
+        check("s_srv: no field for a password", not pg.query_selector("input[type=password]"))
+        pg.wait_for_selector("#complete .find", timeout=90000)
+        at("s_srv")
+        pg.wait_for_selector("#au-run [data-servers]")
+        said = pg.inner_text("#au-run")
+        check("s_srv: what came, what did not, and where it leads", all(x in said for x in ("is done", "app-01", "app-02", "esx-01", "the connection ended", "192.0.2.12", "outside the scope")))
         at("s_wide")
         pg.click("#au-go")
         pg.wait_for_function("document.querySelector('#au-run')&&document.querySelector('#au-run').innerText.includes('machines asked')", timeout=30000)

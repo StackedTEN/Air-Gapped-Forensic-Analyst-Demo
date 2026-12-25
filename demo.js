@@ -106,9 +106,10 @@
   let autos=[]; try{ autos=JSON.parse(sessionStorage.getItem("afa-demo-autos")||"[]"); }catch(e){}
   const keepAutos=()=>{ try{ sessionStorage.setItem("afa-demo-autos",JSON.stringify(autos)); }catch(e){} };
   async function auto(r){
-    const all=(await data("investigate"))[r.kind].filter((s,i,l)=>!i||s.state!=="starting"), gone=(Date.now()-r.began)/1000, steps=[{...all[0],state:"starting",sec:1.5},...(r.ask?[{...all[0],state:"account",sec:3}]:[]),...all.slice(1,-1).filter(s=>s.now.step!=="scope"&&s.now.step!=="done").map(s=>({...s,sec:3})),{...all[all.length-1],sec:0}];
+    const all=(await data("investigate"))[r.kind].filter((s,i,l)=>!i||s.state!=="starting"), gone=(Date.now()-r.began)/1000, steps=[{...all[0],state:"starting",sec:1.5},...(r.ask?[{...all[0],state:"account",sec:3}]:[]),...all.slice(1,-1).filter(s=>r.kind==="servers"?s.state==="running":s.now.step!=="scope"&&s.now.step!=="done").map(s=>({...s,sec:3})),{...all[all.length-1],sec:0}];
     const at=t=>{ let x=0; for(const s of steps){ if(!s.sec||t<x+s.sec) return s; x+=s.sec; } return steps[steps.length-1]; };
     const cut=r.stop?(r.stop-r.began)/1000:0, over=cut&&gone>cut+2, s={...at(cut||gone)}, end=steps.reduce((a,x)=>a+x.sec,0); delete s.sec;
+    if(over&&s.servers) s.servers={...s.servers,rows:s.servers.rows.map(x=>["waiting","running"].includes(x.state)?{...x,state:"left",why:"the run was stopped before it"}:x)};
     if(over) Object.assign(s,{state:"done",stopped:"the operator stopped it",detail:"the operator stopped it",now:{...s.now,step:"done",hosts:[]}});
     const done=s.state==="done";
     return {...s,id:r.id,seconds:Math.floor(over?cut+2:Math.min(gone,end)),started_at:new Date(r.began).toISOString(),stopping:!!r.stop&&!done,can_open:done&&!over&&r.kind!=="hunt",can_open_hunt:done&&!over&&r.kind==="hunt"};
@@ -116,10 +117,11 @@
   async function autoPress(at,b){
     if(at.length===1){
       if(b.kind==="collect"&&b.first==="host"&&!(b.host||"").trim()) no("Name at least one machine.");
-      if(!(b.domain||"").trim()&&!(b.scope||"").trim()&&!(b.kind==="collect"&&b.first==="host"&&b.list_is_scope)) no("Say which machines are in scope: the domain, or names, addresses, networks or OUs. Nothing outside it is ever contacted.");
+      if(b.kind==="servers"&&!(b.linux||"").trim()&&!(b.esxi||"").trim()) no("Name at least one Linux server or ESXi host.");
+      if(b.kind!=="servers"&&!(b.domain||"").trim()&&!(b.scope||"").trim()&&!(b.kind==="collect"&&b.first==="host"&&b.list_is_scope)) no("Say which machines are in scope: the domain, or names, addresses, networks or OUs. Nothing outside it is ever contacted.");
       if(!(b.by||"").trim()) no("Say who you are: the name stands in the packages, in the evidence register and in the report.");
       for(const r of autos) if((await auto(r)).state!=="done") no("One is still running. One at a time.");
-      const r={id:`${b.kind}-demo-${autos.length+1}`,kind:b.kind,ask:b.ask_account!==false,began:Date.now()}; autos.push(r); keepAutos(); return auto(r);
+      const r={id:`${b.kind}-demo-${autos.length+1}`,kind:b.kind,ask:b.kind!=="servers"&&b.ask_account!==false,began:Date.now()}; autos.push(r); keepAutos(); return auto(r);
     }
     const r=autos.find(x=>x.id===at[1]); if(!r) no("That run is not in this tab any more.");
     if(at[2]==="stop"){ if(!r.stop){ r.stop=Date.now(); keepAutos(); } return auto(r); }
@@ -193,6 +195,7 @@
       running:"<b>Simulated.</b> This is the real collector's output, played faster than it runs. A real run took about three minutes on our test machine. Nothing is contacted."};
     const above={s_inv:"<b>Simulated.</b> A web page contacts no machine. Press <b>Start the investigation</b>, and the demo plays what the tool's own loop did with the three made-up servers, beginning with WEB-01. Its lists, reasons and numbers are the loop's own. What you type here changes nothing.",
       s_coll:"<b>Simulated.</b> A web page contacts no machine. Press <b>Collect them</b>, and the demo plays what the tool's own loop did when it was asked for DB-02, DC-01, a server that does not answer and one outside the scope. What you type here changes nothing.",
+      s_srv:"<b>Simulated.</b> A web page contacts no server. Press <b>Collect them</b>, and the demo plays what the tool did when it was asked for the made-up Linux server APP-01, one that does not answer, and the ESXi host ESX-01. Its lists and reasons are the tool's own. What you type here changes nothing. The tool has collected from real Linux systems. It has not met a real ESXi host yet.",
       s_wide:"<b>Simulated.</b> A web page contacts no machine. Press <b>Start the hunt</b>, and the demo plays what the tool's own loop did with eight made-up servers. They are no part of the case in this demo. What you type here changes nothing.",
       s_start:"This demo holds one made-up case. What you see here is how the tool opens a case on your own computer.",
       e_home:"An engagement is the job you do for one customer, from the first call to the signed report. This section keeps the paperwork of that job. The Case section below it holds the technical findings.",
@@ -204,7 +207,8 @@
       c_findings:"You can review findings here: it stays in this browser tab. The advice and the block list keep to the reviews that the demo came with.",
       c_checks:"Twelve made-up machines, read by the real tool."};
     const view=window.autoView;
-    window.autoView=r=>{ const h=view(r), t=r.state==="account"?says.account:r.state==="starting"?says.starting:""; return t?h.replace(/(<\/span><\/b>)<p>[^<]*<\/p>/,(m,a)=>a+note(t)):h; };
+    says.ssh="<b>Simulated.</b> On your own computer a window opens here, in which ssh and sudo ask for their passwords. AFA never sees them. This demo asks for nothing.";
+    window.autoView=r=>{ const h=view(r), t=r.kind==="servers"&&r.state==="running"?says.ssh:r.state==="account"?says.account:r.state==="starting"?says.starting:""; return t?h.replace(/(<\/span><\/b>)<p>[^<]*<\/p>/,(m,a)=>a+note(t)):h; };
     const draw=window.drawRun, wire=window.wireCollect, page=window.show;
     window.drawRun=function(){ draw(); const p=document.querySelector("#cm-say .runbox:not(.bad)>p"); if(p&&RUN&&!RUN.over&&says[RUN.state]) p.outerHTML=note(says[RUN.state]); };
     window.wireCollect=async function(){

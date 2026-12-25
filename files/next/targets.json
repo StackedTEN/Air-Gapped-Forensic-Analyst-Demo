@@ -7,9 +7,10 @@
  "notes": [
   "DC-01: event 4624 was kept in full only back to 2026-05-02T06:10:00Z. Older records were kept once per combination.",
   "DC-01: 1,870 logon(s) by computer accounts were counted and not kept, so the machines behind them are not known.",
-  "WEB-01: no logon was recorded in its package, so machines that reached it are not known from it."
+  "WEB-01: no logon was recorded in its package, so machines that reached it are not known from it.",
+  "No record gives a name for the targets shown as an address. PowerShell remoting to an address needs more setup than to a name, so look the name up first."
  ],
- "note": "DC-01: event 4624 was kept in full only back to 2026-05-02T06:10:00Z. Older records were kept once per combination. DC-01: 1,870 logon(s) by computer accounts were counted and not kept, so the machines behind them are not known. WEB-01: no logon was recorded in its package, so machines that reached it are not known from it.",
+ "note": "DC-01: event 4624 was kept in full only back to 2026-05-02T06:10:00Z. Older records were kept once per combination. DC-01: 1,870 logon(s) by computer accounts were counted and not kept, so the machines behind them are not known. WEB-01: no logon was recorded in its package, so machines that reached it are not known from it. No record gives a name for the targets shown as an address. PowerShell remoting to an address needs more setup than to a name, so look the name up first.",
  "limits": [
   "A target is a machine to look at, not a compromised one.",
   "The name in a logon record is sent by the machine that connects and can be made up. Check that a name is yours before you collect from it: the collector signs in there with your account.",
@@ -55,6 +56,10 @@
  "left_out": [
   {
    "target": "fs-03",
+   "why": "cannot be told from an excluded one here"
+  },
+  {
+   "target": "192.0.2.50",
    "why": "cannot be told from an excluded one here"
   }
  ],

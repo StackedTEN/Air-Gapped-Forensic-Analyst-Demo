@@ -1,0 +1,116 @@
+AFA-LINUX 1 1.1.0
+S text live:host
+|at 2026-05-02T10:41:12Z
+|now 1777718472
+|uid 0
+|self 2391
+|days 30
+|system Linux 6.1.0-28-amd64 x86_64
+|ticks 100
+|uptime 864000.00 1
+|release "Debian GNU/Linux 12 (bookworm)"
+E read 
+S text live:processes
+|P 1
+|stat 1 (systemd) S 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 100 0 0
+|exe /usr/lib/systemd/systemd
+|cmd /sbin/init
+|uid 0
+|P 640
+|stat 640 (sshd) S 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 900 0 0
+|exe /usr/sbin/sshd
+|cmd sshd: /usr/sbin/sshd -D
+|uid 0
+|sockets 8101
+|P 702
+|stat 702 (nginx) S 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 950 0 0
+|exe /usr/sbin/nginx
+|cmd nginx: master process /usr/sbin/nginx
+|uid 0
+|sockets 8120
+|P 703
+|stat 703 (nginx) S 702 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 951 0 0
+|exe /usr/sbin/nginx
+|cmd nginx: worker process
+|uid 33
+|sockets 8120
+|sockets 8131
+|P 2198
+|stat 2198 (sshd) S 640 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 86131900 0 0
+|exe /usr/sbin/sshd
+|cmd sshd: deploy@pts/1
+|uid 0
+|sockets 9044
+|P 2201
+|stat 2201 (bash) S 2198 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 86132000 0 0
+|exe /usr/bin/bash
+|cmd -bash
+|uid 0
+E read 
+S text live:tcp
+|  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+|  0: 00000000:0016 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 8101 1
+|  1: 00000000:01BB 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 8120 1
+|  2: 150200C0:0016 0C0200C0:E3D2 01 00000000:00000000 00:00000000 00000000     0        0 9044 1
+|  3: 150200C0:9A10 0D0200C0:0185 01 00000000:00000000 00:00000000 00000000     0        0 8131 1
+E read 
+S text live:udp
+|  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops
+E read 
+S text live:modules
+|nf_tables 311296 3 - Live 0x0000000000000000
+|ext4 1130496 1 - Live 0x0000000000000000
+|virtio_net 86016 0 - Live 0x0000000000000000
+E read 
+S text live:sysmodules
+|ext4
+|nf_tables
+|virtio_net
+E read 
+S text live:journal
+|2026-05-02T07:55:10+00:00 app-01 sshd[812]: Accepted publickey for deploy from 192.0.2.50 port 50212 ssh2: ED25519 SHA256:cXAovSPs4B9KEWwi7AE7k51NI3E0FGUNxO/DwyySxus
+|2026-05-02T09:56:02+00:00 app-01 sshd[812]: Failed password for root from 192.0.2.12 port 58310 ssh2
+|2026-05-02T09:56:09+00:00 app-01 sshd[812]: Failed password for root from 192.0.2.12 port 58310 ssh2
+|2026-05-02T09:56:31+00:00 app-01 sshd[812]: Accepted password for deploy from 192.0.2.12 port 58322 ssh2
+|2026-05-02T09:57:04+00:00 app-01 sudo[2214]:   deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/bin/bash
+E read 
+S text live:suid
+|/usr/bin/mount
+|/usr/bin/passwd
+|/usr/bin/su
+|/usr/bin/sudo
+E read 
+S text file:/var/log/auth.log
+|2026-05-02T07:55:10.123456+00:00 app-01 sshd[812]: Accepted publickey for deploy from 192.0.2.50 port 50212 ssh2: ED25519 SHA256:cXAovSPs4B9KEWwi7AE7k51NI3E0FGUNxO/DwyySxus
+|2026-05-02T09:56:02.123456+00:00 app-01 sshd[812]: Failed password for root from 192.0.2.12 port 58310 ssh2
+|2026-05-02T09:56:09.123456+00:00 app-01 sshd[812]: Failed password for root from 192.0.2.12 port 58310 ssh2
+|2026-05-02T09:56:31.123456+00:00 app-01 sshd[812]: Accepted password for deploy from 192.0.2.12 port 58322 ssh2
+|2026-05-02T09:57:04.123456+00:00 app-01 sudo[2214]:   deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/bin/bash
+E read 
+S text file:/home/deploy/.bash_history
+|#1777708560
+|systemctl status nginx
+|#1777715840
+|cat /etc/shadow
+|#1777715895
+|tar czf /tmp/site.tgz /srv/app/config
+|#1777715960
+|history -c
+E read 
+S text file:/etc/crontab
+|17 * * * * root cd / && run-parts --report /etc/cron.hourly
+E read 
+S text file:/etc/passwd
+|root:x:0:0:root:/root:/bin/bash
+|deploy:x:1000:1000::/home/deploy:/bin/bash
+E read 
+S text file:/etc/timezone
+|Etc/UTC
+E read 
+S text file:/etc/hostname
+|app-01
+E read 
+S text live:end
+|older_logs 0
+E read 
+Z 15

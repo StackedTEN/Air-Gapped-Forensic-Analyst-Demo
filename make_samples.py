@@ -3,7 +3,7 @@
 invented and addresses are documentation space. They agree with the case: the intrusion begins with a download on WEB-01,
 not at the VPN, and the server that is used against the virtual machines is DB-02, after it was taken over.
 """
-import csv, hashlib, io, json, shutil, sys, tarfile
+import csv, hashlib, io, json, re, shutil
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent / "samples"
@@ -33,6 +33,24 @@ def linux():
         "etc/crontab": "17 * * * * root cd / && run-parts --report /etc/cron.hourly\n",
         "etc/passwd": "root:x:0:0:root:/root:/bin/bash\ndeploy:x:1000:1000::/home/deploy:/bin/bash\n",
         "etc/timezone": "Etc/UTC\n"}
+
+def app01():
+    """The same Linux server as AFA's own collector brings it: what was running at that moment, then the files."""
+    def process(pid, parent, exe, cmd, name, sockets="", began=100):
+        return f"P {pid}\nstat {pid} ({name}) S {parent} " + "0 " * 17 + f"{began} 0 0\nexe {exe}\ncmd {cmd}\nuid {33 if pid == 703 else 0}\n" + "".join(f"sockets {s}\n" for s in sockets.split())
+    host = "at 2026-05-02T10:41:12Z\nnow 1777718472\nuid 0\nself 2391\ndays 30\nsystem Linux 6.1.0-28-amd64 x86_64\nticks 100\nuptime 864000.00 1\nrelease \"Debian GNU/Linux 12 (bookworm)\""
+    running = "".join([process(1, 0, "/usr/lib/systemd/systemd", "/sbin/init", "systemd"), process(640, 1, "/usr/sbin/sshd", "sshd: /usr/sbin/sshd -D", "sshd", "8101", 900),
+                       process(702, 1, "/usr/sbin/nginx", "nginx: master process /usr/sbin/nginx", "nginx", "8120", 950), process(703, 702, "/usr/sbin/nginx", "nginx: worker process", "nginx", "8120 8131", 951),
+                       process(2198, 640, "/usr/sbin/sshd", "sshd: deploy@pts/1", "sshd", "9044", 86131900), process(2201, 2198, "/usr/bin/bash", "-bash", "bash", "", 86132000)])
+    def link(n, here, there, state, inode): return f"  {n}: {here} {there} {state} 00000000:00000000 00:00000000 00000000     0        0 {inode} 1"
+    tcp = "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n" + "\n".join([      # addresses are written backwards there: 150200C0 is 192.0.2.21
+        link(0, "00000000:0016", "00000000:0000", "0A", 8101), link(1, "00000000:01BB", "00000000:0000", "0A", 8120), link(2, "150200C0:0016", "0C0200C0:E3D2", "01", 9044), link(3, "150200C0:9A10", "0D0200C0:0185", "01", 8131)])
+    head = "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops"
+    modules = "nf_tables 311296 3 - Live 0x0000000000000000\next4 1130496 1 - Live 0x0000000000000000\nvirtio_net 86016 0 - Live 0x0000000000000000"
+    journal = "\n".join(re.sub(r"\.\d+\+00:00", "+00:00", x) for x in linux()["var/log/auth.log"].splitlines())
+    given = [("live:host", host), ("live:processes", running), ("live:tcp", tcp), ("live:udp", head), ("live:modules", modules), ("live:sysmodules", "ext4\nnf_tables\nvirtio_net"), ("live:journal", journal),
+             ("live:suid", "/usr/bin/mount\n/usr/bin/passwd\n/usr/bin/su\n/usr/bin/sudo"), *(("file:/" + n, text) for n, text in linux().items()), ("file:/etc/hostname", "app-01\n"), ("live:end", "older_logs 0")]
+    return "AFA-LINUX 1 1.1.0\n" + "".join(f"S text {n}\n" + "".join(f"|{x}\n" for x in text.splitlines()) + "E read \n" for n, text in given) + f"Z {len(given)}\n"
 
 def vcenter():
     def sso(ts, user, ip, kind, code):
@@ -75,10 +93,7 @@ def main():
     (OUT / "vcenter/vc-01").mkdir(parents=True); (OUT / "vpn").mkdir(); (OUT / "linux").mkdir()
     light_checks(OUT / "checks")
     (OUT / "vpn/fw-01.log").write_text(vpn(), encoding="utf-8")
-    with tarfile.open(OUT / "linux/uac-app-01-linux-20260502120000.tar", "w") as t:
-        for n, text in linux().items():
-            i = tarfile.TarInfo("[root]/" + n); i.size = len(text.encode()); i.mtime = 1777723200
-            t.addfile(i, io.BytesIO(text.encode()))
+    (OUT / "linux/app-01.afa").write_text(app01(), encoding="utf-8", newline="\n")
     log, events = vcenter()
     (OUT / "vcenter/vc-01/audit_events.log").write_text(log, encoding="utf-8")
     (OUT / "vcenter/vc-01/events.csv").write_text(events, encoding="utf-8")

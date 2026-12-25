@@ -77,7 +77,7 @@ adding.write_sources(ENGAGE, SPEC)
 from afa.opening import open_path
 # what the investigation and the hunt of this demo wrote about themselves (make_investigation.py)
 from afa.investigating import Investigations
-PLAYED = {k: json.loads((HERE / "recorded" / f"{k}.json").read_text(encoding="utf-8")) for k in ("investigate", "hunt", "collect")}
+PLAYED = {k: json.loads((HERE / "recorded" / f"{k}.json").read_text(encoding="utf-8")) for k in ("investigate", "hunt", "collect", "servers")}
 class Recorded(Investigations):
     def record_for(self, packages): return PLAYED["investigate"]["record"]
 console = TestClient(create_app({"out": BASE / "collections", "collect": True, "investigations": Recorded(BASE / "collections")}), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
@@ -172,7 +172,7 @@ save("hunt8", {"hosts": eight_hosts, "hunts": hunts, "sweeps": {x: search(x) for
 kinds = re.findall(r'<option value="(\w*)"', re.search(r'id="rare-kind".*?</select>', (ROOT / "afa/static/index.html").read_text(encoding="utf-8"), re.S).group(0)) or [""]
 save("stack", {f"{h}|{k}": get(f"stack?host={h}&kind={k}") for h in ("", *hosts) for k in dict.fromkeys(["", *kinds])})
 page = get("investigate")
-save("investigate", {"page": {**{k: v for k, v in page.items() if k not in ("token", "runs", "earlier")}, "why_not": "", "computer": "OPS-WS-04", "folder": "C:\\Cases\\collections", "earlier": []}, **{k: v["states"] for k, v in PLAYED.items()}})
+save("investigate", {"page": {**{k: v for k, v in page.items() if k not in ("token", "runs", "earlier")}, "why_not": "", "why_not_servers": "", "computer": "OPS-WS-04", "folder": "C:\\Cases\\collections", "earlier": []}, **{k: v["states"] for k, v in PLAYED.items()}})
 answerer = get("answerer")
 save("answerer", {**answerer, "models": []})
 views = {}
