@@ -234,7 +234,7 @@ if(T(OR(()=>AND(()=>SEARCH("\\bv-?center\\b|\\bvcsa\\b",ql),()=>!T(SEARCH("v-?ce
 }
 if(T(OR(()=>SEARCH("\\besxi?\\b|hypervisor|vsphere|\\bsnapshots? (?:were |was )?(?:removed|deleted)|remov\\w+ (?:the )?snapshots",ql),()=>AND(()=>(case_.campaign["esxi"]??null),()=>SEARCH("virtual machines?\\b|\\bvms?\\b",ql),()=>SEARCH("stopp|shut|power|snapshot|encrypt|datastore|kill",ql))))){return [["case_esxi",({})]];
 }
-if(T(OR(()=>SEARCH("\\blinux\\b|\\buac (?:collection|archive)",ql),()=>AND(()=>(case_.campaign["linux"]??null),()=>SEARCH("\\bsudo\\b|\\bcron(?:tab|jobs?)?\\b|\\bsystemd\\b|\\bbash\\b|\\bauthorized.keys\\b",ql))))){return [["case_linux",({})]];
+if(T(OR(()=>SEARCH("\\blinux\\b|\\bmac(?:s|os|books?)?\\b(?! addr)|\\buac (?:collection|archive)",ql),()=>AND(()=>(case_.campaign["linux"]??null),()=>SEARCH("\\bsudo\\b|\\bcron(?:tab|jobs?)?\\b|\\bsystemd\\b|\\bbash\\b|\\bauthorized.keys\\b",ql))))){return [["case_linux",({})]];
 }
 if(T(_asks_dumped(ql))){return [["case_lsass",({})]];
 }

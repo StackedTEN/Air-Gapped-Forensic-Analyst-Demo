@@ -1,0 +1,198 @@
+AFA-MACOS 1 1.0.0
+S text live:host
+|at 2026-05-02T10:52:30Z
+|now 1777719150
+|uid 0
+|self 5120
+|days 30
+|system Darwin 25.6.0 arm64
+|release macOS 26.7.3 (25G342)
+|boot 1777700890
+|sip System Integrity Protection status: enabled.
+|gatekeeper assessments enabled
+|fulldisk no
+E read 
+S text live:programs
+|    1     0     0 Sat May  2 05:48:10 2026     /sbin/launchd
+|  152     1     0 Sat May  2 05:48:21 2026     /usr/libexec/logd
+|  388     1    88 Sat May  2 05:48:33 2026     /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer -daemon
+|  611     1   501 Sat May  2 05:49:02 2026     /opt/homebrew/opt/redis/bin/redis-server 127.0.0.1:6379
+|  702     1   501 Sat May  2 05:51:40 2026     /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal
+|  733   702   501 Sat May  2 05:51:44 2026     /bin/zsh -l
+| 4391     1     0 Sat May  2 09:59:58 2026     /usr/libexec/sshd-session -R
+| 4410     1   501 Sat May  2 10:01:35 2026     /Users/Shared/.cache/updated -q
+E read 
+S text live:files
+|p1
+|ftxt
+|n/sbin/launchd
+|ftxt
+|n/usr/lib/dyld
+|p152
+|ftxt
+|n/usr/libexec/logd
+|ftxt
+|n/usr/lib/dyld
+|p388
+|ftxt
+|n/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer
+|ftxt
+|n/usr/lib/dyld
+|p611
+|ftxt
+|n/opt/homebrew/opt/redis/bin/redis-server
+|ftxt
+|n/usr/lib/dyld
+|p702
+|ftxt
+|n/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal
+|ftxt
+|n/usr/lib/dyld
+|p733
+|ftxt
+|n/bin/zsh
+|ftxt
+|n/usr/lib/dyld
+|p4391
+|ftxt
+|n/usr/libexec/sshd-session
+|ftxt
+|n/usr/lib/dyld
+|p4410
+|ftxt
+|n/Users/Shared/.cache/updated
+|ftxt
+|n/usr/lib/dyld
+E read 
+S text live:sockets
+|p1
+|claunchd
+|u0
+|f12
+|tIPv4
+|PTCP
+|n*:22
+|TST=LISTEN
+|p611
+|credis-server
+|u501
+|f6
+|tIPv4
+|PTCP
+|n127.0.0.1:6379
+|TST=LISTEN
+|p4410
+|cupdated
+|u501
+|f5
+|tIPv4
+|PTCP
+|n192.0.2.50:52144->203.0.113.45:443
+|TST=ESTABLISHED
+E read 
+S text live:kexts
+E read 
+S text live:sysext
+|0 extension(s)
+E read 
+S text live:who
+|deploy   console      May  2 05:49
+E read 
+S text live:signatures
+|program /Users/Shared/.cache/updated
+|Identifier=updated-5555494427
+|Signature=adhoc
+|holds no
+|program /opt/homebrew/opt/redis/bin/redis-server
+|Identifier=redis-server
+|Signature=adhoc
+|holds no
+E read 
+S text live:accounts
+|account root
+|uid 0
+|home /var/root
+|shell /bin/sh
+|hidden 
+|account deploy
+|uid 501
+|home /Users/deploy
+|shell /bin/zsh
+|hidden 
+|creationTime 1738310400
+|admins root deploy
+E read 
+S text live:last
+|deploy     ttys001                    Sat May  2 2026 05:51   still logged in
+|deploy     console                    Sat May  2 2026 05:49   still logged in
+E read 
+S text live:background
+E read 
+S text file:/etc/timezone
+|Etc/UTC
+E read 
+S text file:/etc/hostname
+|mac-01
+E read 
+S text live:unified
+|{"timezoneName": "", "messageType": "Info", "eventType": "logEvent", "userID": 0, "processImagePath": "/usr/libexec/sshd-session", "processID": 4391, "timestamp": "2026-05-02 09:59:12.204113+0000", "eventMessage": "Failed password for deploy from 192.0.2.21 port 40108 ssh2"}
+|{"timezoneName": "", "messageType": "Info", "eventType": "logEvent", "userID": 0, "processImagePath": "/usr/libexec/sshd-session", "processID": 4391, "timestamp": "2026-05-02 09:59:58.204113+0000", "eventMessage": "Accepted password for deploy from 192.0.2.21 port 40112 ssh2"}
+|{"count":2,"finished":1}
+E read 
+S text live:kept
+|1774224000
+E read 
+S text file:/Library/LaunchDaemons/homebrew.mxcl.redis.plist
+|<?xml version="1.0" encoding="UTF-8"?>
+|<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+|<plist version="1.0">
+|<dict>
+|	<key>KeepAlive</key>
+|	<true/>
+|	<key>Label</key>
+|	<string>homebrew.mxcl.redis</string>
+|	<key>ProgramArguments</key>
+|	<array>
+|		<string>/opt/homebrew/opt/redis/bin/redis-server</string>
+|		<string>127.0.0.1:6379</string>
+|	</array>
+|	<key>RunAtLoad</key>
+|	<true/>
+|</dict>
+|</plist>
+E read 
+S text live:hooks
+E read 
+S text live:suid
+E read 
+S text file:/Users/deploy/Library/LaunchAgents/com.apple.softwareupdate.check.plist
+|<?xml version="1.0" encoding="UTF-8"?>
+|<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+|<plist version="1.0">
+|<dict>
+|	<key>KeepAlive</key>
+|	<true/>
+|	<key>Label</key>
+|	<string>com.apple.softwareupdate.check</string>
+|	<key>ProgramArguments</key>
+|	<array>
+|		<string>/Users/Shared/.cache/updated</string>
+|		<string>-q</string>
+|	</array>
+|	<key>RunAtLoad</key>
+|	<true/>
+|</dict>
+|</plist>
+E read 
+S text file:/Users/deploy/.zsh_history
+|: 1777701731:0;brew services list
+|: 1777708502:0;ssh deploy@app-01
+|: 1777716048:0;mkdir -p /Users/Shared/.cache
+|: 1777716065:0;curl -s http://203.0.113.45/m -o /Users/Shared/.cache/updated
+|: 1777716072:0;chmod +x /Users/Shared/.cache/updated
+|: 1777716093:0;launchctl load /Users/deploy/Library/LaunchAgents/com.apple.softwareupdate.check.plist
+E read 
+S text live:end
+|older_logs 0
+E read 
+Z 21

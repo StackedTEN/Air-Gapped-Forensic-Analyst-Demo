@@ -1,1 +1,1 @@
-{"mode":"case","opened":"demo","case_id":"IR-2026-045","hosts":["DB-02","DC-01","WEB-01"],"servers":["esx-01","app-01"],"entry_host":"WEB-01","engagement":true}
+{"mode":"case","opened":"demo","case_id":"IR-2026-045","hosts":["DB-02","DC-01","WEB-01"],"servers":["esx-01","mac-01","app-01"],"entry_host":"WEB-01","engagement":true}

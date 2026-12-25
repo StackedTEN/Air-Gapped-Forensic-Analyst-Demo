@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record an investigation, a hunt and two collections for the demo's pages "Investigate", "Hunt the enterprise", "Collect machines" and "Linux and ESXi servers".
+"""Record an investigation, a hunt and two collections for the demo's pages "Investigate", "Hunt the enterprise", "Collect machines" and "Linux, Macs and VMware".
 
     python make_investigation.py /path/to/Air-Gapped-Forensic-Analyst
 
@@ -28,9 +28,9 @@ fake = fake[:i] + SLOW + fake[i:]
 
 def over_ssh(path, up):
     """The window of a run over SSH, without a window: the tool's own serverruns.py, with a stand-in for the connection. It answers with the demo's
-    made-up Linux server and the tool's made-up ESXi logs, and one server does not answer."""
+    made-up Linux server and Mac, the tool's made-up ESXi logs and a stand-in for vCenter, and one server does not answer."""
     from afa import serverruns
-    AT = {"app-01": ["192.0.2.21"], "app-02": ["192.0.2.22"], "esx-01": ["192.0.2.31"]}
+    AT = {"app-01": ["192.0.2.21"], "app-02": ["192.0.2.22"], "mac-01": ["192.0.2.50"], "esx-01": ["192.0.2.31"], "vc-01": ["192.0.2.30"]}
 
     def collect(target, out, *a, system="linux", **k):
         time.sleep(1.5)
@@ -38,6 +38,8 @@ def over_ssh(path, up):
             raise serverruns.Refused("nothing was collected: the connection ended before the script began")
         if system == "linux":
             shutil.copy(HERE / "samples/linux/app-01.afa", out)
+        elif system == "macos":
+            shutil.copy(HERE / "samples/macs/mac-01.afa", out)
         else:
             logs = io.BytesIO()
             with tarfile.open(fileobj=logs, mode="w") as t:
@@ -46,10 +48,16 @@ def over_ssh(path, up):
             Path(out).write_bytes(b"AFA-ESXI 1 1.0.0\nS text live:hostname\n|   Host Name: esx-01\nE read \nZ 1\nT\n" + logs.getvalue() + b"\nAFA-END 0\n")
         return {"file": str(out), "sha256": "", "trouble": []}
 
+    def ask_vcenter(target, out, *a, **k):            # only whether it came is shown on the page
+        time.sleep(1.5)
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
+        Path(out).write_text("{}", encoding="utf-8")
+        return {"file": str(out), "sha256": "", "trouble": []}
+
     class Window:
         def __init__(self):
             fence = lambda job: serverruns.Fence(job["exclude"], addresses=lambda n: AT.get(n, []), names=lambda a: [])          # noqa: E731
-            play = lambda job, folder, **k: serverruns.run(job, folder, collect=collect, fence=fence(job), real=lambda t, p: "", mine=lambda a: "192.0.2.99", **k)      # noqa: E731
+            play = lambda job, folder, **k: serverruns.run(job, folder, collect=collect, fence=fence(job), real=lambda t, p: "", mine=lambda a: "192.0.2.99", ask_vcenter=ask_vcenter, **k)      # noqa: E731
             serverruns.overssh._aloud = lambda text: None
             self.t = threading.Thread(target=serverruns.main, args=(path,), kwargs={"run_": play}, daemon=True)
             self.t.start()
@@ -89,7 +97,7 @@ def record(name, body, case, hits, words):
 
 record("investigate", {"kind": "investigate", "first": "host", "host": "web-01", "scope": "web-01, db-02, dc-01, app-07, app-08, fs-03", "exclude": "plant-*.corp.example", "case_id": "IR-2026-045"}, ROOT / "examples/sample-case", "db-02",
        lambda s: f"{s['packages']} packages")
-record("servers", {"kind": "servers", "linux": "deploy@app-01\napp-02", "linux_account": "deploy", "esxi": "esx-01", "onward": True, "server_scope": "app-*", "exclude": "plant-*, 192.0.2.240/28", "case_id": "IR-2026-045"}, "", "",
+record("servers", {"kind": "servers", "linux": "deploy@app-01\napp-02", "linux_account": "deploy", "macos": "deploy@mac-01", "esxi": "esx-01", "vcenter": "reader@vsphere.local@vc-01", "onward": True, "server_scope": "app-*", "exclude": "plant-*, 192.0.2.240/28", "case_id": "IR-2026-045"}, "", "",
        lambda s: f"{s['server_count']} servers, {len(s['servers']['further'])} further")
 fleet = sorted(p.name for p in (ROOT / "examples/sample-fleet").iterdir() if p.is_dir())
 record("hunt", {"kind": "hunt", "scope": ", ".join([*fleet, "app-09"]), "exclude": "plant-*.corp.example", "follow": True, "case_id": "HUNT-2026-007"}, ROOT / "examples/sample-fleet", "", lambda s: f"{s['hunt']['leads']} leads, followed on {len(s['hunt']['followed'])}")

@@ -180,7 +180,7 @@ try:
         at("s_srv")
         pg.wait_for_selector("#au-run [data-servers]")
         said = pg.inner_text("#au-run")
-        check("s_srv: what came, what did not, and where it leads", all(x in said for x in ("is done", "app-01", "app-02", "esx-01", "the connection ended", "192.0.2.12", "outside the scope")))
+        check("s_srv: what came, what did not, and where it leads", all(x in said for x in ("is done", "app-01", "app-02", "mac-01", "macOS", "esx-01", "vc-01", "the connection ended", "192.0.2.12", "outside the scope")))
         at("s_wide")
         pg.click("#au-go")
         pg.wait_for_function("document.querySelector('#au-run')&&document.querySelector('#au-run').innerText.includes('machines asked')", timeout=30000)

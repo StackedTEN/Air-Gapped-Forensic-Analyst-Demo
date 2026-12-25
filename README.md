@@ -2,15 +2,15 @@
 
 **[Open the demo](https://air-gapped-forensic-analyst-demo.vercel.app/)**. The tool itself is [here](https://github.com/StackedTEN/Air-Gapped-Forensic-Analyst).
 
-This is the tool's own console over the tool's own output, for a made-up intrusion: three Windows hosts (WEB-01, DB-02, DC-01), with an ESXi host, a Linux host, vCenter, VPN logs, a Velociraptor collection and an engagement record beside them. No real company, person or evidence is in it.
+This is the tool's own console over the tool's own output, for a made-up intrusion: three Windows hosts (WEB-01, DB-02, DC-01), with an ESXi host, a Linux server, a Mac, vCenter, VPN logs, a Velociraptor collection and an engagement record beside them. No real company, person or evidence is in it.
 
 ## What is real and what is not
 
 - **The screens** are the tool's own page. The banner, the footer line and the notes with a bar beside them are the only changes.
-- **The findings** were written by the real engine. The Windows, ESXi and Velociraptor samples ship with the tool. The VPN, Linux and vCenter logs, the light checks and the customer's answers are made up here (`make_samples.py`, `build_demo.py`).
+- **The findings** were written by the real engine. The Windows, ESXi and Velociraptor samples ship with the tool. The VPN and vCenter logs, the Linux server, the Mac, the light checks and the customer's answers are made up here (`make_samples.py`, `build_demo.py`).
 - **The reports and files** were written by the real tool when the demo was built, and open from the page.
 - **Ask** gives the same answer as the tool's offline mode, for any question. The build translates the tool's own question rules into the page (`ask_port.py`), then puts thousands of questions to both and stops if one answer differs.
-- **Investigate, Hunt the enterprise, Collect machines and Linux and ESXi servers are simulated.** `make_investigation.py` ran the tool's own loop (`Invoke-AfaSweep.ps1`), and for the servers its own run over SSH (`afa/serverruns.py`), over the made-up machines with a stand-in for the network, and wrote down each step into `recorded/`. The page plays these steps: the lists, the reasons and the numbers are the loop's own. Nothing is contacted. Run it again when the loop changes (it needs PowerShell 7).
+- **Investigate, Hunt the enterprise, Collect machines and Linux, Macs and VMware are simulated.** `make_investigation.py` ran the tool's own loop (`Invoke-AfaSweep.ps1`), and for the servers its own run over SSH (`afa/serverruns.py`), over the made-up machines with a stand-in for the network, and wrote down each step into `recorded/`. The page plays these steps: the lists, the reasons and the numbers are the loop's own. Nothing is contacted. Run it again when the loop changes (it needs PowerShell 7).
 - **Collect memory is simulated.** There is no host behind a web page, so the button plays a run: the stages and messages of the real one, faster, and then the result. `make_runs.py` makes the evidence up in the collector's own format. The real engine then reads it, so the result is what the tool says about such evidence. Nothing is contacted and no account is asked for.
 - **Hunting** needs more than three servers. The Hunt page can also show the tool's own sample of eight made-up servers, and says so while it does.
 - **Reviews and requests** can be changed. That stays in the browser tab.

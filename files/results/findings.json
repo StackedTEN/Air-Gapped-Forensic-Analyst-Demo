@@ -1,6 +1,6 @@
 {
  "case_id": "IR-2026-045",
- "count": 57,
+ "count": 60,
  "items": [
   {
    "id": "F-1C450147",
@@ -1128,35 +1128,6 @@
    "set_aside": false
   },
   {
-   "id": "F-6E428932",
-   "kind": "tracks",
-   "level": "lead",
-   "ts": "2026-05-02T09:59:20Z",
-   "statement": "1 command(s) on app-01: removes or stops a record of what was done",
-   "plain": "1 command(s) on app-01: removes or stops a record of what was done",
-   "hosts": [
-    "app-01"
-   ],
-   "techniques": [],
-   "evidence": [
-    "2026-05-02T09:59:20Z deploy: history -c [/home/deploy/.bash_history line 8]"
-   ],
-   "records": 1,
-   "confidence": "low",
-   "because": "The records also fit ordinary use.",
-   "caveat": "Administrators and installers do this too.",
-   "needs": [
-    "who used the account at that time",
-    "the same time in a log kept on another machine"
-   ],
-   "group": "linux",
-   "digest": "233A98E38A7CEA267BA40B9373A6F773AC9E8B122A83C092173F346F39A96F13",
-   "review": {},
-   "stale": false,
-   "status": "not reviewed",
-   "set_aside": false
-  },
-  {
    "id": "F-2A39CE6C",
    "kind": "transfer",
    "level": "finding",
@@ -1189,6 +1160,34 @@
    "set_aside": false
   },
   {
+   "id": "F-E9672CF9",
+   "kind": "odd place",
+   "level": "lead",
+   "ts": "2026-05-02T10:01:35Z",
+   "statement": "updated (4410), account 501, started 2026-05-02T10:01:35Z runs from a folder where that is unusual: /Users/Shared/.cache/updated, signed by nobody in particular (ad hoc)",
+   "plain": "updated (4410), account 501, started 2026-05-02T10:01:35Z runs from a folder where that is unusual: /Users/Shared/.cache/updated, signed by nobody in particular (ad hoc)",
+   "hosts": [
+    "mac-01"
+   ],
+   "techniques": [],
+   "evidence": [
+    "updated (4410), account 501, started 2026-05-02T10:01:35Z: /Users/Shared/.cache/updated -q [process 4410]"
+   ],
+   "records": 1,
+   "confidence": "low",
+   "because": "The records also fit ordinary use.",
+   "caveat": "Installers, updaters and apps that were started right out of a download run from such folders too.",
+   "needs": [
+    "what the program is, and who put it there"
+   ],
+   "group": "linux",
+   "digest": "3CC45C8CE2E4074AE1A38F13082E2E9055552EB14224F57B226993E83C7A70FC",
+   "review": {},
+   "stale": false,
+   "status": "not reviewed",
+   "set_aside": false
+  },
+  {
    "id": "F-857AE5A3",
    "kind": "esxi_ssh",
    "level": "lead",
@@ -1213,6 +1212,35 @@
    ],
    "group": "esxi",
    "digest": "CCCE596EB71C79D69829FD06CAE7E445B4C432B3C4AC299874D5F1BDAFD99775",
+   "review": {},
+   "stale": false,
+   "status": "not reviewed",
+   "set_aside": false
+  },
+  {
+   "id": "F-C7185F2E",
+   "kind": "tracks",
+   "level": "lead",
+   "ts": "2026-05-02T10:04:10Z",
+   "statement": "1 command(s) on app-01: removes or stops a record of what was done",
+   "plain": "1 command(s) on app-01: removes or stops a record of what was done",
+   "hosts": [
+    "app-01"
+   ],
+   "techniques": [],
+   "evidence": [
+    "2026-05-02T10:04:10Z deploy: history -c [/home/deploy/.bash_history line 10]"
+   ],
+   "records": 1,
+   "confidence": "low",
+   "because": "The records also fit ordinary use.",
+   "caveat": "Administrators and installers do this too.",
+   "needs": [
+    "who used the account at that time",
+    "the same time in a log kept on another machine"
+   ],
+   "group": "linux",
+   "digest": "883D02F57FB01E3F5B15B39C4B52DC11A14B1537119ED70D33F529288BCFCD9B",
    "review": {},
    "stale": false,
    "status": "not reviewed",
@@ -1497,6 +1525,34 @@
    "set_aside": false
   },
   {
+   "id": "F-3F11D5CA",
+   "kind": "starts without a developer's signature",
+   "level": "lead",
+   "ts": "",
+   "statement": "/opt/homebrew/opt/redis/bin/redis-server starts by itself and is signed by nobody in particular (ad hoc)",
+   "plain": "/opt/homebrew/opt/redis/bin/redis-server starts by itself and is signed by nobody in particular (ad hoc)",
+   "hosts": [
+    "mac-01"
+   ],
+   "techniques": [],
+   "evidence": [
+    "/opt/homebrew/opt/redis/bin/redis-server [/Library/LaunchDaemons/homebrew.mxcl.redis.plist]"
+   ],
+   "records": 1,
+   "confidence": "low",
+   "because": "The records also fit ordinary use.",
+   "caveat": "Homebrew's programs and those that a company builds for itself are like that too.",
+   "needs": [
+    "who put it there, and when"
+   ],
+   "group": "linux",
+   "digest": "DC0123293DF87CBE1592E2B3040089300D5469A01E9925F44D14DDC9E2AAC451",
+   "review": {},
+   "stale": false,
+   "status": "not reviewed",
+   "set_aside": false
+  },
+  {
    "id": "F-685FC214",
    "kind": "technique",
    "level": "finding",
@@ -1547,6 +1603,34 @@
    "needs": [],
    "about": "T1071.001",
    "digest": "FF305560338B2D052A5BE8A2D0B5B394F04D3D7EB63F6B37B4874AD35C52BF4A",
+   "review": {},
+   "stale": false,
+   "status": "not reviewed",
+   "set_aside": false
+  },
+  {
+   "id": "F-93461CEE",
+   "kind": "runs by itself",
+   "level": "lead",
+   "ts": "",
+   "statement": "/Users/deploy/Library/LaunchAgents/com.apple.softwareupdate.check.plist on mac-01 runs a file from a folder everyone can write to; calls itself Apple's, and its program is signed by nobody in particular (ad hoc)",
+   "plain": "/Users/deploy/Library/LaunchAgents/com.apple.softwareupdate.check.plist on mac-01 runs a file from a folder everyone can write to; calls itself Apple's, and its program is signed by nobody in particular (ad hoc)",
+   "hosts": [
+    "mac-01"
+   ],
+   "techniques": [],
+   "evidence": [
+    "/Users/Shared/.cache/updated -q [/Users/deploy/Library/LaunchAgents/com.apple.softwareupdate.check.plist]"
+   ],
+   "records": 1,
+   "confidence": "low",
+   "because": "The records also fit ordinary use.",
+   "caveat": "",
+   "needs": [
+    "when the file was written, and by which account"
+   ],
+   "group": "linux",
+   "digest": "3B510397707B0192D48BA66143B17E1DEE0C946012A72C8A1D99C3813799FE1E",
    "review": {},
    "stale": false,
    "status": "not reviewed",
@@ -1727,12 +1811,12 @@
   }
  ],
  "findings": 44,
- "leads": 13,
+ "leads": 16,
  "set_aside": 0,
- "to_review": 55,
+ "to_review": 58,
  "gone": [],
  "problems": [],
- "state": "4DA785F972AC5B2FB392B6D71B6D84CEDC7E6C49417AF89C4942C2D94FCDE18D",
+ "state": "28E9D142B5FD2E7E1B3484F1E983FA557593173E7B33E94013A116D38863EAC3",
  "signed": {},
  "not_here": "Rare items and what the hunt found are leads with pages of their own (afa stack, afa hunt) and are not in this register.",
  "last_entry": "513ba2d633ce572c6103ddf006972bf4379dc02bcdaf7c072cd1a615820d9b40"

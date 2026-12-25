@@ -117,7 +117,7 @@
   async function autoPress(at,b){
     if(at.length===1){
       if(b.kind==="collect"&&b.first==="host"&&!(b.host||"").trim()) no("Name at least one machine.");
-      if(b.kind==="servers"&&!(b.linux||"").trim()&&!(b.esxi||"").trim()) no("Name at least one Linux server or ESXi host.");
+      if(b.kind==="servers"&&!["linux","macos","esxi","vcenter"].some(k=>(b[k]||"").trim())) no("Name at least one Linux server, Mac, ESXi host or vCenter Server.");
       if(b.kind!=="servers"&&!(b.domain||"").trim()&&!(b.scope||"").trim()&&!(b.kind==="collect"&&b.first==="host"&&b.list_is_scope)) no("Say which machines are in scope: the domain, or names, addresses, networks or OUs. Nothing outside it is ever contacted.");
       if(!(b.by||"").trim()) no("Say who you are: the name stands in the packages, in the evidence register and in the report.");
       for(const r of autos) if((await auto(r)).state!=="done") no("One is still running. One at a time.");
@@ -195,7 +195,7 @@
       running:"<b>Simulated.</b> This is the real collector's output, played faster than it runs. A real run took about three minutes on our test machine. Nothing is contacted."};
     const above={s_inv:"<b>Simulated.</b> A web page contacts no machine. Press <b>Start the investigation</b>, and the demo plays what the tool's own loop did with the three made-up servers, beginning with WEB-01. Its lists, reasons and numbers are the loop's own. What you type here changes nothing.",
       s_coll:"<b>Simulated.</b> A web page contacts no machine. Press <b>Collect them</b>, and the demo plays what the tool's own loop did when it was asked for DB-02, DC-01, a server that does not answer and one outside the scope. What you type here changes nothing.",
-      s_srv:"<b>Simulated.</b> A web page contacts no server. Press <b>Collect them</b>, and the demo plays what the tool did when it was asked for the made-up Linux server APP-01, one that does not answer, and the ESXi host ESX-01. Its lists and reasons are the tool's own. What you type here changes nothing. The tool has collected from real Linux systems. It has not met a real ESXi host yet.",
+      s_srv:"<b>Simulated.</b> A web page contacts no server. Press <b>Collect them</b>, and the demo plays what the tool did when it was asked for the made-up Linux server APP-01, one that does not answer, the Mac MAC-01, the ESXi host ESX-01 and the vCenter Server VC-01. Its lists and reasons are the tool's own. What you type here changes nothing. The tool has collected from real Linux systems and from GitHub's Macs. It has not met a real ESXi host or vCenter Server yet.",
       s_wide:"<b>Simulated.</b> A web page contacts no machine. Press <b>Start the hunt</b>, and the demo plays what the tool's own loop did with eight made-up servers. They are no part of the case in this demo. What you type here changes nothing.",
       s_start:"This demo holds one made-up case. What you see here is how the tool opens a case on your own computer.",
       e_home:"An engagement is the job you do for one customer, from the first call to the signed report. This section keeps the paperwork of that job. The Case section below it holds the technical findings.",

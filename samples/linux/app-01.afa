@@ -94,7 +94,9 @@ S text file:/home/deploy/.bash_history
 |cat /etc/shadow
 |#1777715895
 |tar czf /tmp/site.tgz /srv/app/config
-|#1777715960
+|#1777715950
+|ssh deploy@192.0.2.50
+|#1777716250
 |history -c
 E read 
 S text file:/etc/crontab

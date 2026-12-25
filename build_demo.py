@@ -43,7 +43,7 @@ from afa import adding, casereport, engagement as eng, register, report
 BASE = Path(tempfile.gettempdir()) / "afa-demo"      # shown as C:\\Cases
 shutil.rmtree(BASE, ignore_errors=True)
 EVIDENCE, ENGAGE = BASE / "evidence", BASE / "IR-2026-045"
-for src, name in (("examples/sample-case", "packages"), ("examples/sample-velociraptor", "velociraptor"), ("examples/sample-esxi", "esxi"), (SAMPLES / "vpn", "vpn"), (SAMPLES / "linux", "linux"), (SAMPLES / "vcenter", "vcenter"), (SAMPLES / "checks", "checks")):
+for src, name in (("examples/sample-case", "packages"), ("examples/sample-velociraptor", "velociraptor"), ("examples/sample-esxi", "esxi"), (SAMPLES / "vpn", "vpn"), (SAMPLES / "linux", "linux"), (SAMPLES / "macs", "macs"), (SAMPLES / "vcenter", "vcenter"), (SAMPLES / "checks", "checks")):
     shutil.copytree(src, EVIDENCE / name)
 WHO = "Demo analyst"
 
@@ -71,8 +71,8 @@ clock(10, 26)
 eng.start(ENGAGE, "IR-2026-045", "Example Corp (made up)")
 eng.answer(ENGAGE, {"exclude": "plant-*.corp.example", "safe_channel": "yes", "decider": "The head of IT operations, by phone at any hour", "noticed": "Files on DB-02 got the ending .k7sample, and every folder has the same note",
                     "noticed_at": "2026-05-02", "time_zone": "UTC", "encrypting_now": "no", "affected": "DB-02", "domain_controllers": "DC-01", "domain": "corp.example", "winrm": "yes", "esxi": "yes", "esxi_restarted": "no", "vcenter": "yes",
-                    "vpn": "Cisco ASA", "vpn_mfa": "yes", "linux": "yes", "dhcp_dns": "yes", "edr": "Microsoft Defender", "siem": "Firewall and VPN logs, 30 days", "cloud": "no", "backups": "yes", "done_already": "Nothing yet"}, WHO)
-SPEC = {"packages": str(EVIDENCE / "packages"), "velociraptor": str(EVIDENCE / "velociraptor"), "esxi": [str(EVIDENCE / "esxi")], "vpn": [str(EVIDENCE / "vpn")], "linux": [str(EVIDENCE / "linux")], "vcenter": [str(EVIDENCE / "vcenter")], "checks": [str(EVIDENCE / "checks")]}
+                    "vpn": "Cisco ASA", "vpn_mfa": "yes", "linux": "yes", "macs": "yes", "storage": "none", "dhcp_dns": "yes", "edr": "Microsoft Defender", "siem": "Firewall and VPN logs, 30 days", "cloud": "no", "backups": "yes", "done_already": "Nothing yet"}, WHO)
+SPEC = {"packages": str(EVIDENCE / "packages"), "velociraptor": str(EVIDENCE / "velociraptor"), "esxi": [str(EVIDENCE / "esxi")], "vpn": [str(EVIDENCE / "vpn")], "linux": [str(EVIDENCE / "linux"), str(EVIDENCE / "macs")], "vcenter": [str(EVIDENCE / "vcenter")], "checks": [str(EVIDENCE / "checks")]}
 adding.write_sources(ENGAGE, SPEC)
 from afa.opening import open_path
 # what the investigation and the hunt of this demo wrote about themselves (make_investigation.py)
@@ -97,11 +97,11 @@ PLAN = press("results", id="plan")
 asked = {r["key"]: r["id"] for r in eng.requests(ENGAGE)["items"]}
 clock(10, 48)
 for key, to, due in (("rules", "The head of IT operations", "2026-05-02"), ("esxi", "The virtualization team", "2026-05-02"), ("memory", "The virtualization team", "2026-05-02"), ("vpn", "The network team", "2026-05-02"),
-                     ("windows", "The head of IT operations", "2026-05-02"), ("names", "The network team", "2026-05-04"), ("vcenter", "The virtualization team", "2026-05-02"), ("linux", "The web team", "2026-05-03"), ("central", "The security team", "2026-05-02")):
+                     ("windows", "The head of IT operations", "2026-05-02"), ("names", "The network team", "2026-05-04"), ("vcenter", "The virtualization team", "2026-05-02"), ("linux", "The web team", "2026-05-03"), ("macs", "The operations team", "2026-05-03"), ("central", "The security team", "2026-05-02")):
     if key not in asked: sys.exit(f"The first plan has no request {key!r} any more. Update build_demo.py.")
     eng.set_request(ENGAGE, asked[key], "asked", WHO, to, due)
 clock(12, 20)
-for key, kind, who in (("esxi", "esxi", "The virtualization team"), ("vcenter", "vcenter", "The virtualization team"), ("linux", "linux", "The web team"), ("vpn", "vpn", "The network team")):
+for key, kind, who in (("esxi", "esxi", "The virtualization team"), ("vcenter", "vcenter", "The virtualization team"), ("linux", "linux", "The web team"), ("macs", "macs", "The operations team"), ("vpn", "vpn", "The network team")):
     eng.receive(ENGAGE, asked[key], [EVIDENCE / kind], who, "The customer's file share", WHO)
 eng.set_request(ENGAGE, asked["memory"], "unavailable", WHO, note="Their storage has no room for a snapshot with memory.")
 eng.set_request(ENGAGE, asked["windows"], "withdrawn", WHO, note="The account came by phone, and the three servers are collected.")
