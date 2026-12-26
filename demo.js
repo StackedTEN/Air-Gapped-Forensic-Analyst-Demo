@@ -106,7 +106,7 @@
   let autos=[]; try{ autos=JSON.parse(sessionStorage.getItem("afa-demo-autos")||"[]"); }catch(e){}
   const keepAutos=()=>{ try{ sessionStorage.setItem("afa-demo-autos",JSON.stringify(autos)); }catch(e){} };
   async function auto(r){
-    const all=(await data("investigate"))[r.kind].filter((s,i,l)=>!i||s.state!=="starting"), gone=(Date.now()-r.began)/1000, steps=[{...all[0],state:"starting",sec:1.5},...(r.ask?[{...all[0],state:"account",sec:3}]:[]),...all.slice(1,-1).filter(s=>r.kind==="servers"?s.state==="running":s.now.step!=="scope"&&s.now.step!=="done").map(s=>({...s,sec:3})),{...all[all.length-1],sec:0}];
+    const all=(await data("investigate"))[r.kind].filter((s,i,l)=>!i||s.state!=="starting"), gone=(Date.now()-r.began)/1000, steps=[{...all[0],state:"starting",sec:1.5},...(r.ask?[{...all[0],state:"account",sec:3}]:[]),...all.slice(1,-1).filter(s=>r.kind==="servers"?s.state==="running":s.now.step!=="scope"&&s.now.step!=="done").map(s=>({...s,sec:s.now.step!=="servers"||s.servers.rows.length<7?3:.8})),{...all[all.length-1],sec:0}];
     const at=t=>{ let x=0; for(const s of steps){ if(!s.sec||t<x+s.sec) return s; x+=s.sec; } return steps[steps.length-1]; };
     const cut=r.stop?(r.stop-r.began)/1000:0, over=cut&&gone>cut+2, s={...at(cut||gone)}, end=steps.reduce((a,x)=>a+x.sec,0); delete s.sec;
     if(over&&s.servers) s.servers={...s.servers,rows:s.servers.rows.map(x=>["waiting","running"].includes(x.state)?{...x,state:"left",why:"the run was stopped before it"}:x)};
@@ -132,8 +132,8 @@
   // ---- the Hunt page: three servers are too few to compare, so the tool's own sample of eight can be shown there ----
   let eight=false, fromEight=false; try{ eight=sessionStorage.getItem("afa-demo-eight")==="1"; }catch(e){}
   window.demoEight=on=>{ eight=on; try{ sessionStorage.setItem("afa-demo-eight",on?"1":""); }catch(e){} show("c_hunt"); };
-  const hunting=()=>eight?`<b>Practice set.</b> Eight made-up servers, HUNT-2026-007, compared by the real tool. They are no part of the case in this demo. <a href="#c_hunt" onclick="event.preventDefault();demoEight(false)">Back to the case's three servers</a>`
-    :`The three servers of this case are too few to compare. The tool also ships with eight made-up servers to practice on. <span class="acts"><button class="btn" onclick="demoEight(true)">Show a hunt with eight servers</button></span>`;
+  const hunting=()=>eight?`<b>Practice set.</b> Eight made-up Windows servers, eight Linux servers and six Macs, HUNT-2026-007, each compared with its own kind by the real tool. They are no part of the case in this demo. <a href="#c_hunt" onclick="event.preventDefault();demoEight(false)">Back to the case's own machines</a>`
+    :`The machines of this case are too few to compare. The tool also ships with 22 made-up machines to practice on: Windows servers, Linux servers and Macs. <span class="acts"><button class="btn" onclick="demoEight(true)">Show a hunt over 22 machines</button></span>`;
 
   const FIXED={"scope":"The plan and the reports of this demo were worked out from these answers when it was built, so they stay as they are. In the tool, a changed answer changes the plan.",
     "known-good":"The block list of this demo was worked out when it was built, so this list stays empty. In the tool, a change is used at once.",
@@ -193,14 +193,14 @@
     const says={starting:"<b>Simulated.</b> The real console now opens the collector in a window of its own.",
       account:"<b>Simulated.</b> Here Windows opens its own sign-in window and asks for an administrator of these hosts. The console never sees the password. This demo asks for nothing.",
       running:"<b>Simulated.</b> This is the real collector's output, played faster than it runs. A real run took about three minutes on our test machine. Nothing is contacted."};
-    const above={s_inv:"<b>Simulated.</b> A web page contacts no machine. Press <b>Start the investigation</b>, and the demo plays what the tool's own loop did with the three made-up servers, beginning with WEB-01. Its lists, reasons and numbers are the loop's own. What you type here changes nothing.",
+    const above={s_inv:"<b>Simulated.</b> A web page contacts no machine. Press <b>Start the investigation</b>, and the demo plays what the tool's own loop did with a Linux server, a Mac, an ESXi host and three Windows servers, all made up, beginning with WEB-01. Its lists, reasons and numbers are the loop's own. What you type here changes nothing.",
       s_coll:"<b>Simulated.</b> A web page contacts no machine. Press <b>Collect them</b>, and the demo plays what the tool's own loop did when it was asked for DB-02, DC-01, a server that does not answer and one outside the scope. What you type here changes nothing.",
       s_srv:"<b>Simulated.</b> A web page contacts no server. Press <b>Collect them</b>, and the demo plays what the tool did when it was asked for the made-up Linux server APP-01, one that does not answer, the Mac MAC-01, the ESXi host ESX-01 and the vCenter Server VC-01. Its lists and reasons are the tool's own. What you type here changes nothing. The tool has collected from real Linux systems and from GitHub's Macs. It has not met a real ESXi host or vCenter Server yet.",
-      s_wide:"<b>Simulated.</b> A web page contacts no machine. Press <b>Start the hunt</b>, and the demo plays what the tool's own loop did with eight made-up servers. They are no part of the case in this demo. What you type here changes nothing.",
+      s_wide:"<b>Simulated.</b> A web page contacts no machine. Press <b>Start the hunt</b>, and the demo plays what the tool's own loop did with eight made-up Windows servers, eight Linux servers and six Macs. They are no part of the case in this demo. What you type here changes nothing.",
       s_start:"This demo holds one made-up case. What you see here is how the tool opens a case on your own computer.",
       e_home:"An engagement is the job you do for one customer, from the first call to the signed report. This section keeps the paperwork of that job. The Case section below it holds the technical findings.",
       s_add:"The register, its hashes and its check are real, for made-up files. Adding more needs the tool, because a web page has no folders.",
-      e_usb:"How a host is collected that cannot be reached over the network. Writing a drive needs the tool, because a web page has no drives.",
+      e_usb:"How a Windows computer, a Mac or a Linux server is collected that cannot be reached over the network. Writing a drive needs the tool, because a web page has no drives.",
       s_results:"Every file below was written by the real tool from the made-up case. Press <b>Write it</b>, then open the file.",
       e_scope:"The answers are made up. The first plan rests on them.",
       e_requests:"A made-up customer. You can change the requests: it stays in this browser tab.",
@@ -208,7 +208,7 @@
       c_checks:"Twelve made-up machines, read by the real tool."};
     const view=window.autoView;
     says.ssh="<b>Simulated.</b> On your own computer a window opens here, in which ssh and sudo ask for their passwords. AFA never sees them. This demo asks for nothing.";
-    window.autoView=r=>{ const h=view(r), t=r.kind==="servers"&&r.state==="running"?says.ssh:r.state==="account"?says.account:r.state==="starting"?says.starting:""; return t?h.replace(/(<\/span><\/b>)<p>[^<]*<\/p>/,(m,a)=>a+note(t)):h; };
+    window.autoView=r=>{ const h=view(r), t=r.state==="running"&&(r.kind==="servers"||r.now.step==="servers")?says.ssh:r.state==="account"?says.account:r.state==="starting"?says.starting:""; return t?h.replace(/(<\/span><\/b>)<p>[^<]*<\/p>/,(m,a)=>a+note(t)):h; };
     const draw=window.drawRun, wire=window.wireCollect, page=window.show;
     window.drawRun=function(){ draw(); const p=document.querySelector("#cm-say .runbox:not(.bad)>p"); if(p&&RUN&&!RUN.over&&says[RUN.state]) p.outerHTML=note(says[RUN.state]); };
     window.wireCollect=async function(){
@@ -217,7 +217,7 @@
     };
     window.show=function(v,...a){
       if(v==="c_hunt") above.c_hunt=hunting();
-      if(v==="c_sweep"){ if(SWEEPFOR||fromEight) above.c_sweep="<b>Practice set.</b> This search ran over the eight made-up servers of the Hunt page, not over the case in this demo."; else delete above.c_sweep; }
+      if(v==="c_sweep"){ if(SWEEPFOR||fromEight) above.c_sweep="<b>Practice set.</b> This search ran over the made-up machines of the Hunt page, not over the case in this demo."; else delete above.c_sweep; }
       const r=page.call(this,v,...a), box=document.querySelector("#main .shown span"), head=document.querySelector("#main header.vhead");
       if(box&&!box.dataset.demo){ box.dataset.demo=1; box.insertAdjacentHTML("afterbegin","<b>Simulated second collection.</b> "); }
       if(head&&above[v]&&!document.querySelector("#demo-above")) head.insertAdjacentHTML("afterend",note(above[v],"demo-above"));

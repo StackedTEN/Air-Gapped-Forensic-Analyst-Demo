@@ -1,6 +1,6 @@
 {
  "case_id": "IR-2026-045",
- "count": 60,
+ "count": 62,
  "items": [
   {
    "id": "F-1C450147",
@@ -1128,6 +1128,36 @@
    "set_aside": false
   },
   {
+   "id": "F-339F607D",
+   "kind": "prepares a program",
+   "level": "lead",
+   "ts": "2026-05-02T10:01:05Z",
+   "statement": "2 command(s) on mac-01: puts a file from a bare address, or a new program, into a folder everyone can write to",
+   "plain": "2 command(s) on mac-01: puts a file from a bare address, or a new program, into a folder everyone can write to",
+   "hosts": [
+    "mac-01"
+   ],
+   "techniques": [],
+   "evidence": [
+    "2026-05-02T10:01:05Z deploy: curl -s [not shown] -o /Users/Shared/.cache/updated [/Users/deploy/.zsh_history line 4]",
+    "2026-05-02T10:01:12Z deploy: chmod [not shown] /Users/Shared/.cache/updated [/Users/deploy/.zsh_history line 5]"
+   ],
+   "records": 2,
+   "confidence": "low",
+   "because": "The records also fit ordinary use.",
+   "caveat": "Administrators and installers do this too.",
+   "needs": [
+    "who used the account at that time",
+    "the file or address the command names"
+   ],
+   "group": "linux",
+   "digest": "7B0ED6E1DB119348634817785AC4E45AD2B5C847F4BC7598CDD3916D882401A3",
+   "review": {},
+   "stale": false,
+   "status": "not reviewed",
+   "set_aside": false
+  },
+  {
    "id": "F-2A39CE6C",
    "kind": "transfer",
    "level": "finding",
@@ -1154,6 +1184,35 @@
    "group": "exfiltration",
    "remote": "store",
    "digest": "C805634E784720C085C664684424FB49B9CFDBDD2A73EFDAD03C62520114FC2B",
+   "review": {},
+   "stale": false,
+   "status": "not reviewed",
+   "set_aside": false
+  },
+  {
+   "id": "F-94A9129C",
+   "kind": "start entry",
+   "level": "lead",
+   "ts": "2026-05-02T10:01:33Z",
+   "statement": "1 command(s) on mac-01: loads a start entry that calls itself Apple's, or one from a folder everyone can write to",
+   "plain": "1 command(s) on mac-01: loads a start entry that calls itself Apple's, or one from a folder everyone can write to",
+   "hosts": [
+    "mac-01"
+   ],
+   "techniques": [],
+   "evidence": [
+    "2026-05-02T10:01:33Z deploy: launchctl load /Users/deploy/Library/LaunchAgents/com.apple.softwareupdate.check.plist [/Users/deploy/.zsh_history line 6]"
+   ],
+   "records": 1,
+   "confidence": "low",
+   "because": "The records also fit ordinary use.",
+   "caveat": "Administrators and installers do this too.",
+   "needs": [
+    "who used the account at that time",
+    "the file or address the command names"
+   ],
+   "group": "linux",
+   "digest": "CC94D8B1AE14B44C2C4C6B93EA998B0B40BB476FB459A5FA54DE94591558FAA7",
    "review": {},
    "stale": false,
    "status": "not reviewed",
@@ -1811,12 +1870,12 @@
   }
  ],
  "findings": 44,
- "leads": 16,
+ "leads": 18,
  "set_aside": 0,
- "to_review": 58,
+ "to_review": 60,
  "gone": [],
  "problems": [],
- "state": "28E9D142B5FD2E7E1B3484F1E983FA557593173E7B33E94013A116D38863EAC3",
+ "state": "6679171AA8C623A348060ADDDB88D47A8357D60263BDBB9DEA3F6B798FEB152F",
  "signed": {},
  "not_here": "Rare items and what the hunt found are leads with pages of their own (afa stack, afa hunt) and are not in this register.",
  "last_entry": "513ba2d633ce572c6103ddf006972bf4379dc02bcdaf7c072cd1a615820d9b40"

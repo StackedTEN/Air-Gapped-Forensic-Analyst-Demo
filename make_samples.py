@@ -3,7 +3,7 @@
 invented and addresses are documentation space. They agree with the case: the intrusion begins with a download on WEB-01,
 not at the VPN, and the server that is used against the virtual machines is DB-02, after it was taken over.
 """
-import csv, hashlib, io, json, plistlib, re, shutil
+import base64, csv, hashlib, io, json, plistlib, re, shutil, sqlite3, tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -53,22 +53,48 @@ def app01():
              ("live:suid", "/usr/bin/mount\n/usr/bin/passwd\n/usr/bin/su\n/usr/bin/sudo"), *(("file:/" + n, text) for n, text in linux().items()), ("file:/etc/hostname", "app-01\n"), ("live:end", "older_logs 0")]
     return "AFA-LINUX 1 1.1.0\n" + "".join(f"S text {n}\n" + "".join(f"|{x}\n" for x in text.splitlines()) + "E read \n" for n, text in given) + f"Z {len(given)}\n"
 
+def _table(create, into, rows):
+    """The bytes of a list as macOS keeps it (SQLite)."""
+    with tempfile.TemporaryDirectory() as t:
+        db = sqlite3.connect(Path(t) / "x.db")
+        db.execute(create)
+        db.executemany(into, rows)
+        db.commit()
+        db.close()
+        return (Path(t) / "x.db").read_bytes()
+
+
 def mac01():
     """The Mac that the operations team works on, as AFA's own collector for Macs brings it. In the morning its owner went from it to the
     Linux server. Two hours later somebody came back the same way with the same password, and left a program there that calls itself Apple's."""
     at = lambda t: int(datetime.fromisoformat(D + t + "+00:00").timestamp())                    # noqa: E731
     owner, drop = "/Users/deploy", "/Users/Shared/.cache/updated"
+    notes = "/Applications/Field Notes.app/Contents/MacOS/Field Notes"
     entry, redis = f"{owner}/Library/LaunchAgents/com.apple.softwareupdate.check.plist", "/opt/homebrew/opt/redis/bin/redis-server"
     host = "\n".join([f"at {D}10:52:30Z", f"now {at('10:52:30')}", "uid 0", "self 5120", "days 30", "system Darwin 25.6.0 arm64", "release macOS 26.7.3 (25G342)", f"boot {at('05:48:10')}",
-                      "sip System Integrity Protection status: enabled.", "gatekeeper assessments enabled", "fulldisk no"])
+                      "sip System Integrity Protection status: enabled.", "gatekeeper assessments enabled", "fulldisk yes"])
     procs = [(1, 0, 0, "05:48:10", "/sbin/launchd", ""), (152, 1, 0, "05:48:21", "/usr/libexec/logd", ""), (388, 1, 88, "05:48:33", "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer", " -daemon"),
              (611, 1, 501, "05:49:02", redis, " 127.0.0.1:6379"), (702, 1, 501, "05:51:40", "/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal", ""), (733, 702, 501, "05:51:44", "/bin/zsh", " -l"),
-             (4391, 1, 0, "09:59:58", "/usr/libexec/sshd-session", " -R"), (4410, 1, 501, "10:01:35", drop, " -q")]
+             (801, 1, 501, "06:10:12", notes, ""), (4391, 1, 0, "09:59:58", "/usr/libexec/sshd-session", " -R"), (4410, 1, 501, "10:01:35", drop, " -q")]
     programs = "\n".join(f"{pid:5} {up:5} {uid:5} Sat May  2 {t} 2026     {exe}{more}" for pid, up, uid, t, exe, more in procs)
     files = "\n".join(f"p{pid}\nftxt\nn{exe}\nftxt\nn/usr/lib/dyld" for pid, _, _, _, exe, _ in procs)
     sockets = "\n".join([f"p1\nclaunchd\nu0\nf12\ntIPv4\nPTCP\nn*:22\nTST=LISTEN", "p611\ncredis-server\nu501\nf6\ntIPv4\nPTCP\nn127.0.0.1:6379\nTST=LISTEN",
                          "p4410\ncupdated\nu501\nf5\ntIPv4\nPTCP\nn192.0.2.50:52144->203.0.113.45:443\nTST=ESTABLISHED"])
-    signed = "\n".join([f"program {drop}", "Identifier=updated-5555494427", "Signature=adhoc", "holds no", f"program {redis}", "Identifier=redis-server", "Signature=adhoc", "holds no"])
+    signed = "\n".join([f"program {drop}", "Identifier=updated-5555494427", "Signature=adhoc", "holds no", f"program {redis}", "Identifier=redis-server", "Signature=adhoc", "holds no", f"program {notes}", "Identifier=test.example.fieldnotes",
+                        "Authority=Developer ID Application: Example Notes (ABCDE12345)", "Authority=Developer ID Certification Authority", "Authority=Apple Root CA", "holds developer", "mark=0083;" + format(at("06:09:20"), "x") + ";Safari;0B5E7C1A-3C52-4E0A-9B51-0D7F6C1E2A33",
+                        "from=" + plistlib.dumps(["https://downloads.example.test/FieldNotes.dmg", "https://notes.example.test/"], fmt=plistlib.FMT_BINARY).hex()])
+    profile = "\n".join(["level _computerlevel", "profile", "ProfileDisplayName Company management", "ProfileIdentifier test.example.management", "ProfileInstallDate 2026-01-12 09:14:05 +0000", "ProfileOrganization Example Corp (made up)", "ProfileRemovalDisallowed true",
+                         "ProfileType Configuration", "ProfileVerificationState verified", "payload", "PayloadType com.apple.mdm", "payload", "PayloadType com.apple.mobiledevice.passwordpolicy", "payload", "PayloadType com.apple.security.firewall", "done"])
+    downloads = _table("""CREATE TABLE LSQuarantineEvent (LSQuarantineEventIdentifier TEXT PRIMARY KEY NOT NULL, LSQuarantineTimeStamp REAL, LSQuarantineAgentBundleIdentifier TEXT, LSQuarantineAgentName TEXT, LSQuarantineDataURLString TEXT,
+      LSQuarantineSenderName TEXT, LSQuarantineSenderAddress TEXT, LSQuarantineTypeNumber INTEGER, LSQuarantineOriginTitle TEXT, LSQuarantineOriginURLString TEXT, LSQuarantineOriginAlias BLOB)""",
+                       "INSERT INTO LSQuarantineEvent (LSQuarantineEventIdentifier, LSQuarantineTimeStamp, LSQuarantineAgentBundleIdentifier, LSQuarantineAgentName, LSQuarantineDataURLString, LSQuarantineOriginURLString) VALUES (?,?,'com.apple.Safari','Safari',?,?)",
+                       [("1", at("06:09:20") - 978307200, "https://downloads.example.test/FieldNotes.dmg", "https://notes.example.test/"), ("2", at("06:31:44") - 978307200, "https://intranet.corp.example/files/oncall-may.pdf", "https://intranet.corp.example/")])
+    permissions = _table("""CREATE TABLE access (service TEXT NOT NULL, client TEXT NOT NULL, client_type INTEGER NOT NULL, auth_value INTEGER NOT NULL, auth_reason INTEGER NOT NULL, auth_version INTEGER NOT NULL, csreq BLOB, policy_id INTEGER,
+      indirect_object_identifier_type INTEGER, indirect_object_identifier TEXT NOT NULL DEFAULT 'UNUSED', indirect_object_code_identity BLOB, flags INTEGER, last_modified INTEGER NOT NULL DEFAULT 0)""",
+                         "INSERT INTO access (service, client, client_type, auth_value, auth_reason, auth_version, last_modified) VALUES (?,?,?,?,?,1,?)",
+                         [("kTCCServiceSystemPolicyAllFiles", "com.apple.Terminal", 0, 2, 3, at("00:00:00") - 80 * 86400), ("kTCCServiceSystemPolicyAllFiles", drop, 1, 0, 5, at("10:02:10")), ("kTCCServiceScreenCapture", drop, 1, 0, 5, at("10:02:11"))])
+    coded = lambda data: "\n".join(re.findall(".{1,1000}", base64.b64encode(data).decode()))          # noqa: E731
+
     accounts = "\n".join(["account root", "uid 0", "home /var/root", "shell /bin/sh", "hidden ", "account deploy", "uid 501", f"home {owner}", "shell /bin/zsh", "hidden ", "creationTime 1738310400", "admins root deploy"])
     said = lambda t, text: json.dumps({"timezoneName": "", "messageType": "Info", "eventType": "logEvent", "userID": 0, "processImagePath": "/usr/libexec/sshd-session", "processID": 4391, "timestamp": f"2026-05-02 {t}.204113+0000", "eventMessage": text})           # noqa: E731
     log = "\n".join([said("09:59:12", "Failed password for deploy from 192.0.2.21 port 40108 ssh2"), said("09:59:58", "Accepted password for deploy from 192.0.2.21 port 40112 ssh2"), '{"count":2,"finished":1}'])
@@ -78,8 +104,9 @@ def mac01():
     given = [("live:host", host), ("live:programs", programs), ("live:files", files), ("live:sockets", sockets), ("live:kexts", ""), ("live:sysext", "0 extension(s)"), ("live:who", "deploy   console      May  2 05:49"), ("live:signatures", signed),
              ("live:accounts", accounts), ("live:last", "deploy     ttys001                    Sat May  2 2026 05:51   still logged in\ndeploy     console                    Sat May  2 2026 05:49   still logged in"), ("live:background", ""),
              ("file:/etc/timezone", "Etc/UTC"), ("file:/etc/hostname", "mac-01"), ("live:unified", log), ("live:kept", str(at("00:00:00") - 40 * 86400)), ("file:/Library/LaunchDaemons/homebrew.mxcl.redis.plist", job("homebrew.mxcl.redis", redis, "127.0.0.1:6379")),
-             ("live:hooks", ""), ("live:suid", ""), (f"file:{entry}", job("com.apple.softwareupdate.check", drop, "-q")), (f"file:{owner}/.zsh_history", history), ("live:end", "older_logs 0")]
-    return "AFA-MACOS 1 1.0.0\n" + "".join(f"S text {n}\n" + "".join(f"|{x}\n" for x in text.splitlines()) + "E read \n" for n, text in given) + f"Z {len(given)}\n"
+             ("live:hooks", ""), ("live:suid", ""), ("live:profiles", profile), ("live:receipts", "com.apple.pkg.CLTools_Executables\ntest.example.management.agent"), ("live:also", "downloads\npermissions"),
+             (f"file:{owner}/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2", downloads), ("file:/Library/Application Support/com.apple.TCC/TCC.db", permissions), (f"file:{entry}", job("com.apple.softwareupdate.check", drop, "-q")), (f"file:{owner}/.zsh_history", history), ("live:end", "older_logs 0")]
+    return "AFA-MACOS 1 1.1.0\n" + "".join(f"S {'text' if isinstance(d, str) else 'base64'} {n}\n" + "".join(f"|{x}\n" for x in (d if isinstance(d, str) else coded(d)).splitlines()) + "E read \n" for n, d in given) + f"Z {len(given)}\n"
 
 def vcenter():
     def sso(ts, user, ip, kind, code):

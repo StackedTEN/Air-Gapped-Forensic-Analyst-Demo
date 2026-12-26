@@ -62,7 +62,13 @@ def pages(pg, base):
     pg.reload()
     pg.wait_for_selector(".back-btn", state="attached")
     inside = ids()
-    return case + [f"host/{h}/{v}" for h in hosts for v in inside], hosts
+    theirs = []                                             # the pages of each Linux server, Mac and ESXi host
+    for s in pg.evaluate("CAMP.servers.map(s=>s.host)"):
+        pg.goto("about:blank")
+        pg.goto(f"{base}#server/{s}/v_over")
+        pg.wait_for_selector("#nav button[data-v=v_read]", state="attached")
+        theirs += [f"server/{s}/{v}" for v in ids() if v.startswith("v_")]
+    return case + [f"host/{h}/{v}" for h in hosts for v in inside] + theirs, hosts
 
 
 def read_all(pg, base, names, look=True):
@@ -148,6 +154,8 @@ try:
         pg.fill("#au-domain", "corp.example")
         pg.click("#au-go")
         pg.wait_for_function("document.querySelector('#au-run')&&document.querySelector('#au-run').innerText.includes('asks for nothing')", timeout=15000)
+        pg.wait_for_function("document.querySelector('#au-run').innerText.includes('in which ssh and sudo ask')", timeout=30000)
+        check("s_inv: Linux, Mac and ESXi belong to it", all(x in pg.inner_text("#au-run") for x in ("app-01", "mac-01", "esx-01")) and not pg.evaluate(MEASURE, 1440))
         pg.wait_for_function("document.querySelector('#au-run').innerText.includes('named by WEB-01')", timeout=60000)
         check("s_inv: the live page fits", not pg.evaluate(MEASURE, 1440))
         pg.wait_for_selector("#complete .find", timeout=90000)
@@ -190,11 +198,11 @@ try:
         pg.click("#au-again>summary")
         pg.click("#au-go")
         pg.wait_for_selector("#hunt .find", timeout=120000)
-        check("s_wide: it ends with the leads of the eight servers", "Practice set." in pg.inner_text("#demo-above") and pg.locator("#hunt .find").count() == 19 and "14" in pg.inner_text("#hunt-tests summary"))
+        check("s_wide: it ends with the leads of the 22 machines", "Practice set." in pg.inner_text("#demo-above") and pg.locator("#hunt .find").count() == 34 and "14" in pg.inner_text("#hunt-tests summary") and "Macs and Linux servers" in pg.inner_text("#hunt"))
         pg.evaluate("sessionStorage.clear()")
-        at("c_hunt")                                         # three servers are too few, and the eight of the sample show a hunt
+        at("c_hunt")                                         # the case has too few machines, and the tool's samples show a hunt
         check("c_hunt: says what to do next", "There is not enough here to compare" in pg.inner_text("#hunt"))
-        pg.click("text=Show a hunt with eight servers")
+        pg.click("text=Show a hunt over 22 machines")
         pg.wait_for_selector("#hunt .find")
         check("c_hunt: the practice set has leads and says what it is", pg.locator("#hunt .find").count() >= 9 and "no part of the case" in pg.inner_text("#demo-above"))
         check("c_hunt: the practice set fits", not pg.evaluate(MEASURE, 1440))
@@ -204,12 +212,15 @@ try:
             check(f"c_sweep: lead {k + 1} is looked for", "Practice set." in pg.inner_text("#demo-above") and not pg.query_selector("#main .runbox.bad"))
             pg.click("#nav [data-v=c_hunt]")
             pg.wait_for_selector("#hunt .find")
-        pg.wait_for_function("document.querySelectorAll('#hunt-host option').length===9")
+        pg.wait_for_function("document.querySelectorAll('#hunt-host option').length===23")
         pg.select_option("#hunt-host", "APP-15")
         pg.wait_for_function("n=>document.querySelectorAll('#hunt .find').length===n", arg=len(json.loads((HERE / 'data/hunt8.json').read_text(encoding='utf-8'))['hunts']['APP-15']['items']))
-        pg.click("text=Back to the case's three servers")
+        pg.select_option("#hunt-host", "mac-06")
+        pg.wait_for_function("document.querySelectorAll('#hunt .find').length===4")
+        check("c_hunt: one Mac by itself", "com.free.vpn" in pg.inner_text("#hunt"))
+        pg.click("text=Back to the case's own machines")
         pg.wait_for_function("document.querySelector('#hunt').innerText.includes('There is not enough here to compare')")
-        check("c_hunt: and back to the case", pg.locator("#hunt-host option").count() == 4)
+        check("c_hunt: and back to the case", pg.locator("#hunt-host option").count() == 6)
         at("c_findings")
         before = pg.inner_text("#findings .callout p").split(" still to review")[0].split()[-1]
         one = pg.locator("details.find:has(.review):has-text('not reviewed')").first

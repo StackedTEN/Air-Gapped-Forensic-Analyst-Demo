@@ -209,5 +209,340 @@
    "needs": "5 hosts of one role"
   }
  ],
- "numbers": []
+ "numbers": [],
+ "servers": {
+  "present": true,
+  "count": 0,
+  "items": [],
+  "apart": [],
+  "groups": [
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "hosts": [
+     "app-01"
+    ],
+    "too_small": true
+   },
+   {
+    "group": "Macs",
+    "hosts": [
+     "mac-01"
+    ],
+    "too_small": true
+   }
+  ],
+  "tests": [
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "family": "Frequency",
+    "name": "Rare items",
+    "what": "counts on how many machines of its kind each thing is",
+    "on": "start entries on 1; running programs on 1; open ports on 1; login keys on 1; accounts that can log in on 1; administrators on 0; packages on 0",
+    "leads": 0,
+    "state": "thin",
+    "needs": "5 machines of one kind with whole lists"
+   },
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "family": "Frequency",
+    "name": "Rare commands",
+    "what": "counts on how many machines each program was typed or run",
+    "on": "1 of 1 machines with commands",
+    "leads": 0,
+    "state": "thin",
+    "needs": "5 machines of one kind with a history, sudo records or an audit log, all of it kept and collected as root"
+   },
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "family": "Frequency",
+    "name": "Unusual parents",
+    "what": "",
+    "on": "nothing",
+    "leads": 0,
+    "state": "thin",
+    "needs": "Only a list of started programs with their parents would show it. The audit log of most servers does not keep one"
+   },
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "family": "Time series",
+    "name": "Logins at a new hour",
+    "what": "distance on the clock from any time of day the account used on another day",
+    "on": "0 account(s) with 20 logins on 5 days",
+    "leads": 0,
+    "state": "thin",
+    "needs": "an account with 20 logins on 5 days"
+   },
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "family": "Time series",
+    "name": "Steady connections",
+    "what": "",
+    "on": "nothing",
+    "leads": 0,
+    "state": "thin",
+    "needs": "A Mac and a Linux server keep no history of their connections. A flow log of the network would"
+   },
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "family": "Time series",
+    "name": "Traffic in every hour",
+    "what": "",
+    "on": "nothing",
+    "leads": 0,
+    "state": "thin",
+    "needs": "A Mac and a Linux server keep no history of their connections. A flow log of the network would"
+   },
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "family": "Time series",
+    "name": "Sudden bursts",
+    "what": "",
+    "on": "nothing",
+    "leads": 0,
+    "state": "thin",
+    "needs": "Started programs are not kept with their times on these systems"
+   },
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "family": "Anomaly detection",
+    "name": "One account on many machines",
+    "what": "different machines within one hour, by account",
+    "on": "1 account(s) that logged in",
+    "leads": 0,
+    "state": "thin",
+    "needs": "4 machines with their logins"
+   },
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "family": "Anomaly detection",
+    "name": "Rejected logins",
+    "what": "rejected ones and the machines they were tried on, by address",
+    "on": "3 rejected logins on all kinds of machines",
+    "leads": 0,
+    "state": "quiet",
+    "needs": ""
+   },
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "family": "Anomaly detection",
+    "name": "Random names",
+    "what": "letters, digits and entropy of the names of programs, start entries and accounts",
+    "on": "6 names",
+    "leads": 0,
+    "state": "quiet",
+    "needs": ""
+   },
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "family": "Anomaly detection",
+    "name": "Large transfers",
+    "what": "",
+    "on": "nothing",
+    "leads": 0,
+    "state": "thin",
+    "needs": "Neither system counts bytes for each program"
+   },
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "family": "Anomaly detection",
+    "name": "Direction of traffic",
+    "what": "",
+    "on": "nothing",
+    "leads": 0,
+    "state": "thin",
+    "needs": "Neither system counts bytes for each program"
+   },
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "family": "Anomaly detection",
+    "name": "Several numbers at once",
+    "what": "",
+    "on": "nothing",
+    "leads": 0,
+    "state": "thin",
+    "needs": "Too few of these numbers are kept on these systems"
+   },
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "family": "Clustering",
+    "name": "Groups of commands",
+    "what": "commands that share half of their words are one group (Jaccard, single link)",
+    "on": "6 different commands of Linux servers, Debian and Ubuntu form 6 groups, 6 command(s) stand alone",
+    "leads": 0,
+    "state": "quiet",
+    "needs": ""
+   },
+   {
+    "group": "Linux servers, Debian and Ubuntu",
+    "family": "Clustering",
+    "name": "Machines that are alike",
+    "what": "what two machines share of start entries, programs, ports, packages and accounts (Jaccard)",
+    "on": "0 machine(s)",
+    "leads": 0,
+    "state": "thin",
+    "needs": "5 machines of one kind with whole lists"
+   },
+   {
+    "group": "Macs",
+    "family": "Frequency",
+    "name": "Rare items",
+    "what": "counts on how many machines of its kind each thing is",
+    "on": "start entries on 1; running programs on 1; open ports on 1; login keys on 1; accounts that can log in on 1; administrators on 1; signers of programs on 1; configuration profiles on 1; packages on 1",
+    "leads": 0,
+    "state": "thin",
+    "needs": "5 machines of one kind with whole lists"
+   },
+   {
+    "group": "Macs",
+    "family": "Frequency",
+    "name": "Rare commands",
+    "what": "counts on how many machines each program was typed or run",
+    "on": "1 of 1 machines with commands",
+    "leads": 0,
+    "state": "thin",
+    "needs": "5 machines of one kind with a history, sudo records or an audit log, all of it kept and collected as root"
+   },
+   {
+    "group": "Macs",
+    "family": "Frequency",
+    "name": "Unusual parents",
+    "what": "",
+    "on": "nothing",
+    "leads": 0,
+    "state": "thin",
+    "needs": "Only a list of started programs with their parents would show it. The audit log of most servers does not keep one"
+   },
+   {
+    "group": "Macs",
+    "family": "Time series",
+    "name": "Logins at a new hour",
+    "what": "distance on the clock from any time of day the account used on another day",
+    "on": "0 account(s) with 20 logins on 5 days",
+    "leads": 0,
+    "state": "thin",
+    "needs": "an account with 20 logins on 5 days"
+   },
+   {
+    "group": "Macs",
+    "family": "Time series",
+    "name": "Steady connections",
+    "what": "",
+    "on": "nothing",
+    "leads": 0,
+    "state": "thin",
+    "needs": "A Mac and a Linux server keep no history of their connections. A flow log of the network would"
+   },
+   {
+    "group": "Macs",
+    "family": "Time series",
+    "name": "Traffic in every hour",
+    "what": "",
+    "on": "nothing",
+    "leads": 0,
+    "state": "thin",
+    "needs": "A Mac and a Linux server keep no history of their connections. A flow log of the network would"
+   },
+   {
+    "group": "Macs",
+    "family": "Time series",
+    "name": "Sudden bursts",
+    "what": "",
+    "on": "nothing",
+    "leads": 0,
+    "state": "thin",
+    "needs": "Started programs are not kept with their times on these systems"
+   },
+   {
+    "group": "Macs",
+    "family": "Anomaly detection",
+    "name": "One account on many machines",
+    "what": "different machines within one hour, by account",
+    "on": "1 account(s) that logged in",
+    "leads": 0,
+    "state": "thin",
+    "needs": "4 machines with their logins"
+   },
+   {
+    "group": "Macs",
+    "family": "Anomaly detection",
+    "name": "Rejected logins",
+    "what": "rejected ones and the machines they were tried on, by address",
+    "on": "3 rejected logins on all kinds of machines",
+    "leads": 0,
+    "state": "quiet",
+    "needs": ""
+   },
+   {
+    "group": "Macs",
+    "family": "Anomaly detection",
+    "name": "Random names",
+    "what": "letters, digits and entropy of the names of programs, start entries and accounts",
+    "on": "13 names",
+    "leads": 0,
+    "state": "quiet",
+    "needs": ""
+   },
+   {
+    "group": "Macs",
+    "family": "Anomaly detection",
+    "name": "Large transfers",
+    "what": "",
+    "on": "nothing",
+    "leads": 0,
+    "state": "thin",
+    "needs": "Neither system counts bytes for each program"
+   },
+   {
+    "group": "Macs",
+    "family": "Anomaly detection",
+    "name": "Direction of traffic",
+    "what": "",
+    "on": "nothing",
+    "leads": 0,
+    "state": "thin",
+    "needs": "Neither system counts bytes for each program"
+   },
+   {
+    "group": "Macs",
+    "family": "Anomaly detection",
+    "name": "Several numbers at once",
+    "what": "",
+    "on": "nothing",
+    "leads": 0,
+    "state": "thin",
+    "needs": "Too few of these numbers are kept on these systems"
+   },
+   {
+    "group": "Macs",
+    "family": "Clustering",
+    "name": "Groups of commands",
+    "what": "commands that share half of their words are one group (Jaccard, single link)",
+    "on": "6 different commands of Macs form 6 groups, 6 command(s) stand alone",
+    "leads": 0,
+    "state": "quiet",
+    "needs": ""
+   },
+   {
+    "group": "Macs",
+    "family": "Clustering",
+    "name": "Machines that are alike",
+    "what": "what two machines share of start entries, programs, ports, packages and accounts (Jaccard)",
+    "on": "0 machine(s)",
+    "leads": 0,
+    "state": "thin",
+    "needs": "5 machines of one kind with whole lists"
+   }
+  ],
+  "notes": [
+   "Linux servers, Debian and Ubuntu: 1 machine(s), too few to compare with each other (it takes 5). Nothing is called rare there, and that is not a clean result.",
+   "Macs: 1 machine(s), too few to compare with each other (it takes 5). Nothing is called rare there, and that is not a clean result."
+  ],
+  "quiet": "Nothing stood out in what was compared, on Linux servers, Debian and Ubuntu, Macs. The tests say how much that was.",
+  "limits": [
+   "What is on every machine, or on most of them, is not listed. An attacker who reached all of them looks ordinary here.",
+   "A file that was replaced under its usual name and place is not seen here. The check of packages looks for that.",
+   "Start files of a shell (.bashrc, .zshrc, /etc/profile) are not compared, because everybody has his own. Of scripts in folders such as cron.daily and init.d only the name is compared.",
+   "A typed command is compared by its programs, and only when their names are known words or paths. How many were not is said beside the test."
+  ]
+ }
 }

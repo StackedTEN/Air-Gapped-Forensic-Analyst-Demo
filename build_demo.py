@@ -132,7 +132,7 @@ def seen(text, sep="\\\\"):
     """No path of the computer that built this. The made-up case lies under C:\\Cases, and the tool in C:\\AFA. `sep`: a backslash as it is written in JSON, or a plain one."""
     for here, there in ((BASE, "Cases"), (ROOT, "AFA")):
         text = re.sub(re.escape(str(here)) + r"((?:/[\w.\-\[\]]+)*)", lambda m: f"C:{sep}{there}" + m.group(1).replace("/", sep), text)
-    if hit := re.search(r"/(?:home|root|tmp)/[^\"]{0,60}", re.sub(r"/home/deploy[^\"]*", "", text)): sys.exit(f"A path of this computer would be shown: {hit.group(0)}")
+    if hit := re.search(r"/(?:home|root|tmp)/[^\"]{0,60}", re.sub(r"(?:/var/tmp|/home/(?:deploy|ann|ben)|/root/\.(?:ssh|bash_history))\b[\w./\-]*", "", text)): sys.exit(f"A path of this computer would be shown: {hit.group(0)}")
     return text
 
 def get(path):
@@ -155,9 +155,10 @@ for name in ("graph", "targets", "findings", "engagement", "evidence", "scope", 
 save("campaign", campaign)
 save("pages", {"pages": get("pages")["pages"], "text": {p["name"]: get("pages/" + p["name"]) for p in get("pages")["pages"]}})
 save("hunt", {h: get(f"hunt?host={h}") for h in ("", *hosts)})
-# the case has three servers, too few to hunt in. The tool's own sample of eight is saved beside it, for the Hunt page only.
+# the case has too few machines to hunt in. The tool's own samples (eight Windows servers, eight Linux servers, six Macs) are saved beside it, for the Hunt page only.
 shutil.copytree("examples/sample-fleet", BASE / "practice")
-eight = TestClient(create_app({"packages": str(BASE / "practice")}), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
+from afa import linux as linux_hosts
+eight = TestClient(create_app({"packages": str(BASE / "practice"), "linux": linux_hosts.load("examples/sample-servers")}), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
 def search(look):
     r = eight.post("/api/sweep", json={"indicators": look, "from_analysis": False}, headers={"X-AFA-Token": eight.get("/api/console").json()["token"]}).json()
     while r["state"] == "running":
@@ -166,7 +167,7 @@ def search(look):
     if r["state"] != "done": sys.exit(f"The sweep of the practice set: {r}")
     return r["result"]
 looks = lambda items: ["\n".join(i["look_for"]) for i in items]
-eight_hosts = eight.get("/api/mode").json()["hosts"]
+eight_hosts = [*eight.get("/api/mode").json()["hosts"], *(s["host"] for s in eight.get("/api/campaign").json()["servers"])]
 hunts = {h: eight.get(f"/api/hunt?host={h}").json() for h in ("", *eight_hosts)}
 save("hunt8", {"hosts": eight_hosts, "hunts": hunts, "sweeps": {x: search(x) for x in dict.fromkeys(looks([i for h in hunts.values() for i in h["items"]])) if x}})
 kinds = re.findall(r'<option value="(\w*)"', re.search(r'id="rare-kind".*?</select>', (ROOT / "afa/static/index.html").read_text(encoding="utf-8"), re.S).group(0)) or [""]
